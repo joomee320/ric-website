@@ -13,7 +13,9 @@ Only `home_page` is in the Doc and the schema. The schema is strict, so any othe
 | Path | Type | Required | Shown on the page as |
 | --- | --- | --- | --- |
 | `home_page.hero_title` | text, one line | Yes | Large title over the hero image |
-| `home_page.mission_statement` | rich text, multi-paragraph, must end with `:end`; bold, italic and links allowed. A blank line starts a new paragraph; Shift+Enter is a line break inside a paragraph (`docs/decisions.md` D7) | Yes | Body text under the "Mission" heading (two-column layout is done in the UI) |
+| `home_page.hero_subtitle` | text, one line | Yes | Short line under the hero title |
+| `home_page.mission_headline` | text, one line | Yes | Large heading in the mission section |
+| `home_page.mission_statement` | rich text, multi-paragraph, must end with `:end`; bold, italic and links allowed. A blank line starts a new paragraph; Shift+Enter is a line break inside a paragraph (`docs/decisions.md` D7) | Yes | Body text beside the mission headline |
 
 ### Content Doc setup
 
@@ -31,6 +33,8 @@ Paste this into the content Doc as the starting point:
 ```
 {home_page}
 hero_title: Rooted in Cambodia
+hero_subtitle: Cultural immersion for Cambodian Americans
+mission_headline: Reconnecting young Cambodian Americans with their roots.
 mission_statement: First paragraph.
 
 Second paragraph.
@@ -42,7 +46,7 @@ Second paragraph.
 
 These are managed in code, not in the Doc:
 
-- Home: the "Mission" heading, the hero image, the navigation bar, Donate / Apply buttons, social icons.
+- Home: the "Our mission" label, the hero image, the "Be part of the next cohort" band, the navigation bar, Donate / Apply buttons, social icons.
 - The Subscribe form is out of scope (see `docs/decisions.md`).
 
 ## Not yet defined (out of current scope)
@@ -102,3 +106,4 @@ details: ...
 | 2026-11-18 | Removed `home_page.hero_subtitle` (was required). | Not in the Home page design; an editable field that never shows on the page confuses editors |
 | 2026-11-18 | Real content Doc created from the template above (`home_page` only). Added "Content Doc setup". | First real Doc; requirements found while connecting the Docs API |
 | 2026-11-18 | `mission_statement`: Shift+Enter now shows as a line break (D7). No schema change. | The real Doc showed the break was lost on the page |
+| 2026-12-02 | Added required one-line fields `home_page.hero_subtitle` and `home_page.mission_headline`. | They are on the hifi Home frame. Editors change them in the Doc. The real Doc still needs these two lines added by hand. |

@@ -8,7 +8,7 @@
 /** Navigation, in the order of the Home page design. */
 export const NAV_ITEMS = [
   { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
+  { href: '/about', label: 'About Us' },
   { href: '/itinerary', label: 'Itinerary' },
   { href: '/photo-archive', label: 'Photo archive' },
   { href: '/faq', label: 'FAQ' },
@@ -17,8 +17,8 @@ export const NAV_ITEMS = [
 
 /** Call-to-action buttons shown next to the navigation. */
 export const CTA_ITEMS = [
-  { href: '/donate', label: 'Donate' },
-  { href: '/apply', label: 'Apply Now' },
+  { href: '/donate', label: 'Donate', variant: 'soft' },
+  { href: '/apply', label: 'Apply Now', variant: 'solid' },
 ] as const;
 
 /**

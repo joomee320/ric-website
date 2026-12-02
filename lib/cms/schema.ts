@@ -15,6 +15,8 @@ const oneLine = () =>
 export const SiteContentSchema = z.strictObject({
   home_page: z.strictObject({
     hero_title: oneLine(),
+    hero_subtitle: oneLine(),
+    mission_headline: oneLine(),
     mission_statement: requiredText(), // Markdown: bold, italic, links
   }),
 });
@@ -37,6 +39,8 @@ const SECTION_LABELS: Record<string, string> = {
 
 const FIELD_LABELS: Record<string, string> = {
   'home_page.hero_title': 'Home page title',
+  'home_page.hero_subtitle': 'Home page subtitle',
+  'home_page.mission_headline': 'Home page mission headline',
   'home_page.mission_statement': 'Home page mission statement',
 };
 

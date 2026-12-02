@@ -16,6 +16,8 @@ const validDoc = () =>
   doc(
     line('{home_page}'),
     line('hero_title: Rooted in Cambodia'),
+    line('hero_subtitle: Cultural immersion for Cambodian Americans'),
+    line('mission_headline: Reconnecting young Cambodian Americans with their roots.'),
     paragraph(
       run('mission_statement: An '),
       run('experiential', { bold: true }),
@@ -40,6 +42,8 @@ describe('Architecture: loadContent pipeline (fetch → flatten → archieml →
       content: {
         home_page: {
           hero_title: 'Rooted in Cambodia',
+          hero_subtitle: 'Cultural immersion for Cambodian Americans',
+          mission_headline: 'Reconnecting young Cambodian Americans with their roots.',
           mission_statement:
             'An **experiential** journey with [SEAFN](https://seafn.org).\n\nSecond paragraph.',
         },
@@ -56,7 +60,16 @@ describe('Architecture: loadContent pipeline (fetch → flatten → archieml →
 
   test('Done #2: typo in a key from the Doc is reported as invalid', async () => {
     const result = await loadContent(
-      fetchOf(doc(line('{home_page}'), line('hero_titel: Rooted'), line('mission_statement: M'), line('{}'))),
+      fetchOf(
+        doc(
+          line('{home_page}'),
+          line('hero_titel: Rooted'),
+          line('hero_subtitle: S'),
+          line('mission_headline: H'),
+          line('mission_statement: M'),
+          line('{}'),
+        ),
+      ),
     );
     expect(result).toEqual({
       ok: false,
@@ -71,6 +84,8 @@ describe('Architecture: loadContent pipeline (fetch → flatten → archieml →
         doc(
           line('{home_page}'),
           line('hero_title: T'),
+          line('hero_subtitle: S'),
+          line('mission_headline: H'),
           line('mission_statement: First paragraph.'),
           line(''),
           line('Second paragraph.'),
@@ -91,6 +106,8 @@ describe('Architecture: loadContent pipeline (fetch → flatten → archieml →
         doc(
           line('{home_page}'),
           line('hero_title: T'),
+          line('hero_subtitle: S'),
+          line('mission_headline: H'),
           line('mission_statement: Line one\u000bLine two'),
           line(':end'),
           line('{}'),

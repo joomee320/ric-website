@@ -73,6 +73,7 @@ Review `tests/fixtures/real-doc.json` before committing it: it contains the Doc'
 
 - **Preview page check:** open the latest Preview deployment (Vercel → Deployments) and confirm the title, "Mission" heading and fallback text show. Previews need a Vercel login, so this is checked by a person.
 - **Links and smart quotes in real JSON:** not yet in the real Doc. Add a link (and an apostrophe such as "Cambodia's") to the Doc, re-fetch the fixture, and extend `tests/cms/realDoc.test.ts`.
+- **Home fields in the real Doc:** `hero_subtitle` and `mission_headline` were added to the schema on 2026-12-02. The content Doc does not have them yet, so the saved fixture fails validation until someone adds the two lines from `docs/content-model.md` and the fixture is re-fetched. The page itself renders from `content.fallback.json`.
 - **Fallback content:** replace `content.fallback.json` with the first successfully published content (agreed 2026-11-18).
 - **Editor message wording:** still draft; to be written with Jeff and checked with Sophy and Navin (`docs/spec.md` → Open questions). All wording is in `MESSAGES` in `lib/cms/schema.ts`.
 - **Template leftovers:** `public/*.svg` and the layout's metadata `description` are from create-next-app; left as is on purpose.

@@ -1,24 +1,32 @@
 /**
- * Home page (/). Composes the Home sections from the Figma design (D14).
- * Presentational only: all Doc content arrives through props.
- * Plain and unstyled until the Figma work starts (D11).
+ * Home page (/). Composes the Home sections from the hifi frame (D14).
+ * Presentational only: Doc content and the call-to-action buttons arrive as props.
  *
- * Sections, top to bottom (Figma: Home):
- *   Hero            hero image + home_page.hero_title
- *   MissionSection  "Mission" + home_page.mission_statement
- *   CtaRow          Donate / Apply buttons            — TODO(ui): stub, not rendered yet
- * The header, footer and social links come from the root layout, not this page.
+ * Sections, top to bottom (Figma: hifi Home):
+ *   Hero            placeholder image, hero_title, hero_subtitle, Apply / Donate
+ *   MissionSection  "Our mission", mission_headline, mission_statement
+ *   CtaRow          "Be part of the next cohort", Donate / Apply
+ * The header and footer come from the root layout, not this page.
  */
 
 import type { SiteContent } from '@/lib/cms/schema';
+import type { CtaItem } from '@/components/ui/ButtonLink';
+import { CtaRow } from '@/components/home/CtaRow';
 import { Hero } from '@/components/home/Hero';
 import { MissionSection } from '@/components/home/MissionSection';
 
-export function HomePage({ content }: { content: SiteContent['home_page'] }) {
+export function HomePage({
+  content,
+  ctaItems,
+}: {
+  content: SiteContent['home_page'];
+  ctaItems: readonly CtaItem[];
+}) {
   return (
     <main>
-      <Hero title={content.hero_title} />
-      <MissionSection markdown={content.mission_statement} />
+      <Hero title={content.hero_title} subtitle={content.hero_subtitle} ctaItems={ctaItems} />
+      <MissionSection headline={content.mission_headline} markdown={content.mission_statement} />
+      <CtaRow items={ctaItems} />
     </main>
   );
 }

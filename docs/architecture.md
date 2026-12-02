@@ -45,7 +45,7 @@ Most of the engineering so far went into the editing interface. It has to be saf
 
 | Route | Shows | Data from |
 | --- | --- | --- |
-| `/` | Hero title, mission | Doc `home_page` |
+| `/` | Hero title and subtitle, mission headline and statement | Doc `home_page` |
 | `/about` | Story, team | Doc `about_us`; photos in code |
 | `/itinerary` | Day-by-day plan | Doc `itinerary` |
 | `/photo-archive` | Photo gallery | Images in code |
@@ -58,16 +58,16 @@ Most of the engineering so far went into the editing interface. It has to be saf
 
 ```mermaid
 flowchart TD
-  L["app/layout.tsx (RootLayout)"] --> H["layout/SiteHeader"]
+  L["app/layout.tsx (RootLayout)"] --> H["layout/SiteHeader ✓"]
   L --> P["page (one per route)"]
-  L --> F["layout/SiteFooter"]
-  H --> NL["layout/NavLinks (client)"]
-  H --> B1["ui/ButtonLink ×2: Donate, Apply Now"]
-  F --> SL["layout/SocialLinks"]
+  L --> F["layout/SiteFooter ✓"]
+  H --> NL["layout/NavLinks (client) ✓"]
+  H --> B1["ui/ButtonLink ×2: Donate, Apply Now ✓"]
+  F --> SL["layout/SocialLinks ✓"]
   P --> HP["pages/HomePage ✓"]
   HP --> HE["home/Hero ✓"]
   HP --> MS["home/MissionSection ✓"]
-  HP --> CR["home/CtaRow"]
+  HP --> CR["home/CtaRow ✓"]
   MS --> RT["ui/RichText ✓"]
   CR --> B2["ui/ButtonLink ×2"]
   P --> AP["pages/ApplyPage"]
@@ -196,8 +196,9 @@ flowchart LR
 | `lib/cms/` `flatten`, `schema`, `droppedText`, `loadContent`, `google` | Built and tested |
 | `lib/cms/getContent.ts` | Built (fallback only); snapshot and cache in step 4 |
 | `lib/cms/snapshot.ts`, `app/api/publish/route.ts` (501), `apps-script/Code.gs` | Stubs (steps 4–6) |
-| `components/pages/HomePage`, `home/Hero`, `home/MissionSection`, `ui/RichText` | Built (unstyled) |
-| `components/layout/*`, `home/CtaRow`, `ui/ButtonLink`, `ui/EmbedFrame`, other `pages/*` | Stubs |
+| `components/pages/HomePage`, `home/Hero`, `home/MissionSection`, `home/CtaRow`, `layout/SiteHeader`, `layout/NavLinks`, `layout/SiteFooter`, `ui/RichText`, `ui/ButtonLink` | Built from the hifi Home frame (colours sampled; hero photo still a placeholder) |
+| `layout/SocialLinks` | Built; renders nothing until `CONTACT.social` has URLs |
+| `ui/EmbedFrame`, other `pages/*` | Stubs |
 | `lib/site.ts` | Navigation filled in; contact and embed URLs TODO |
 
 Stubs have a doc comment describing the planned behaviour and `TODO(...)` notes (D12). Search for `TODO(` to list the remaining work.
