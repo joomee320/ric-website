@@ -57,6 +57,7 @@ describe('Real Doc fixture: loadContent()', () => {
         MESSAGES.fieldMissing('Home page mission headline', 'mission_headline'),
         MESSAGES.sectionMissing('about_us'),
         MESSAGES.sectionMissing('program_info'),
+        MESSAGES.listMissing('FAQ', '[faq_list]'),
       ],
     });
   });

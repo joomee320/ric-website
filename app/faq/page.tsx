@@ -1,7 +1,7 @@
-// /faq — STUB route (docs/decisions.md D9, D12). Thin connector only:
-// TODO: call getContent() and pass content.faq_list once the section exists.
 import { FaqPage } from '@/components/pages/FaqPage';
+import { getContent } from '@/lib/cms/getContent';
 
-export default function Page() {
-  return <FaqPage />;
+export default async function Page() {
+  const content = await getContent();
+  return <FaqPage items={content.faq_list} />;
 }

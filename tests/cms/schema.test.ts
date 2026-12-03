@@ -2,9 +2,9 @@ import { describe, expect, test } from 'vitest';
 import archieml from 'archieml';
 import { checkContent, MESSAGES, type SiteContent } from '../../lib/cms/schema';
 
-const SECTIONS = ['home_page', 'about_us', 'program_info'];
+const SECTIONS = ['home_page', 'about_us', 'program_info', 'faq_list'];
 
-// About and program info, appended so a home-only example still satisfies the schema.
+// About, program info, and FAQ, appended so a home-only example still satisfies the schema.
 const OTHER_SECTIONS = `{about_us}
 story_text: Story.
 :end
@@ -23,6 +23,11 @@ label: Application deadline
 date: March 1, 2027
 []
 {}
+
+[faq_list]
+question: Do I need a visa?
+answer: Yes.
+[]
 `;
 
 const aboutContent = {
@@ -36,8 +41,17 @@ const programContent = {
 };
 
 function complete(text: string): string {
-  if (text.includes('{about_us}') || text.includes('{program_info}')) return text;
-  return `${text.trimEnd()}\n${OTHER_SECTIONS}`;
+  let full = `${text.trimEnd()}\n`;
+  if (!full.includes('{about_us}')) {
+    full += OTHER_SECTIONS.slice(0, OTHER_SECTIONS.indexOf('{program_info}'));
+  }
+  if (!full.includes('{program_info}')) {
+    full += OTHER_SECTIONS.slice(OTHER_SECTIONS.indexOf('{program_info}'), OTHER_SECTIONS.indexOf('[faq_list]'));
+  }
+  if (!full.includes('[faq_list]') && !full.includes('{faq_list}')) {
+    full += OTHER_SECTIONS.slice(OTHER_SECTIONS.indexOf('[faq_list]'));
+  }
+  return full;
 }
 
 // Runs a Doc text through the same steps as Publish: archieml, then checkContent.
@@ -81,6 +95,7 @@ describe('Content model: home_page', () => {
       },
       about_us: aboutContent,
       program_info: programContent,
+      faq_list: [{ question: 'Do I need a visa?', answer: 'Yes.' }],
     };
     expect(result).toEqual({ ok: true, content: expected });
   });
@@ -160,9 +175,9 @@ describe('Done #2 / spec Error handling: unknown keys', () => {
     ]);
   });
 
-  test('a section outside current scope (faq_list) is rejected', () => {
-    expect(issuesOf(`${VALID_DOC}\n{faq_list}\nquestion: Q\n{}\n`)).toEqual([
-      MESSAGES.unknownSection('faq_list', null, SECTIONS),
+  test('a section outside current scope (itinerary) is rejected', () => {
+    expect(issuesOf(`${VALID_DOC}\n[itinerary]\nday: Day 1\n[]\n`)).toEqual([
+      MESSAGES.unknownSection('itinerary', null, SECTIONS),
     ]);
   });
 
@@ -263,7 +278,7 @@ date: March 1, 2027
 []
 {}
 `;
-    expect(issuesOf(doc)).toEqual([MESSAGES.listEmpty('Team member', 'team')]);
+    expect(issuesOf(doc)).toEqual([MESSAGES.listEmpty('Team member', '[.team]')]);
   });
 
   test('a typo inside a team block suggests the key', () => {

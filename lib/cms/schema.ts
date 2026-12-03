@@ -23,6 +23,11 @@ const importantDate = z.strictObject({
   date: oneLine(),
 });
 
+const faqItem = z.strictObject({
+  question: oneLine(),
+  answer: requiredText(),
+});
+
 export const SiteContentSchema = z.strictObject({
   home_page: z.strictObject({
     hero_title: oneLine(),
@@ -38,6 +43,7 @@ export const SiteContentSchema = z.strictObject({
     eligibility: requiredText(),
     important_dates: z.array(importantDate).min(1),
   }),
+  faq_list: z.array(faqItem).min(1),
 });
 
 export type SiteContent = z.infer<typeof SiteContentSchema>;
@@ -56,6 +62,7 @@ const SECTION_LABELS: Record<string, string> = {
   home_page: 'Home page',
   about_us: 'About us',
   program_info: 'Program info',
+  faq_list: 'FAQ',
 };
 
 const FIELD_LABELS: Record<string, string> = {
@@ -68,9 +75,10 @@ const FIELD_LABELS: Record<string, string> = {
 };
 
 // Repeating blocks. The key is the path up to the array.
-const LISTS: Record<string, { item: string; block: string }> = {
+const LISTS: Record<string, { item: string; block: string; topLevel?: boolean }> = {
   'about_us.team': { item: 'Team member', block: 'team' },
   'program_info.important_dates': { item: 'Important date', block: 'important_dates' },
+  faq_list: { item: 'FAQ', block: 'faq_list', topLevel: true },
 };
 
 /** Max dropped lines listed one by one; the rest are summarised in one message. */
@@ -96,10 +104,12 @@ export const MESSAGES = {
   fieldEmpty: (label: string, key: string) => `${label} is empty. Add text after ${key}:`,
   fieldOneLine: (label: string, key: string) =>
     `${label} must be a single line. Remove the extra lines after ${key}: and the :end line.`,
-  listMissing: (item: string, block: string) =>
-    `${item}s are missing. Add a [.${block}] block with its fields, then a line [].`,
-  listEmpty: (item: string, block: string) =>
-    `${item}s need at least one item. Add a [.${block}] block with its fields, then a line [].`,
+  listMissing: (item: string, fence: string) =>
+    `${item}s are missing. Add a ${fence} block with its fields, then a line [].`,
+  listEmpty: (item: string, fence: string) =>
+    `${item}s need at least one item. Add a ${fence} block with its fields, then a line [].`,
+  listWrongShape: (item: string, fence: string) =>
+    `${item}s must be a list. Start with a line ${fence}, then each item's fields, then a line [].`,
   listItemShape: (item: string, index: number) =>
     `${item} ${index} must be a block of fields, not a single value.`,
   unknownKey: (name: string, section: string, suggestion: string | null, allowed: string[]) =>
@@ -173,15 +183,17 @@ function fieldMessage(issue: z.core.$ZodIssue, input: unknown): string {
   const key = String(path.at(-1));
   const missing = valueAt(input, path) === undefined;
 
-  if (path.length === 1) {
+  const list = listAt(path);
+  if (path.length === 1 && !list) {
     const section = String(path[0]);
     return missing ? MESSAGES.sectionMissing(section) : MESSAGES.sectionWrongShape(section);
   }
 
-  const list = listAt(path);
   if (list && list.index === undefined) {
-    if (missing) return MESSAGES.listMissing(list.info.item, list.info.block);
-    if (issue.code === 'too_small') return MESSAGES.listEmpty(list.info.item, list.info.block);
+    const fence = listFence(list.info);
+    if (missing) return MESSAGES.listMissing(list.info.item, fence);
+    if (issue.code === 'too_small') return MESSAGES.listEmpty(list.info.item, fence);
+    if (issue.code === 'invalid_type') return MESSAGES.listWrongShape(list.info.item, fence);
   }
   if (list?.index !== undefined && list.field === undefined) {
     return MESSAGES.listItemShape(list.info.item, list.index + 1);
@@ -239,7 +251,15 @@ function isIndex(segment: PropertyKey): boolean {
   return typeof segment === 'number' || (typeof segment === 'string' && /^\d+$/.test(segment));
 }
 
-function listAt(path: PropertyKey[]): { info: { item: string; block: string }; index?: number; field?: string } | null {
+function listFence(info: { block: string; topLevel?: boolean }): string {
+  return info.topLevel ? `[${info.block}]` : `[.${info.block}]`;
+}
+
+function listAt(path: PropertyKey[]): {
+  info: { item: string; block: string; topLevel?: boolean };
+  index?: number;
+  field?: string;
+} | null {
   for (let i = 0; i < path.length; i++) {
     if (!isIndex(path[i])) continue;
     const info = LISTS[path.slice(0, i).map(String).join('.')];

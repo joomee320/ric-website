@@ -1,15 +1,23 @@
 /**
- * Contact page (/contact) — STUB (docs/decisions.md D9, D12).
- *
- * Content: static contact details from lib/site.ts (D10), passed in as props.
- *
- * TODO(contact):
- *   - Props: email and social links (CONTACT in lib/site.ts).
- *   - Email as a mailto: link; social links with accessible labels.
+ * Contact page (/contact). Static details from lib/site.ts (D10).
+ * Presentational only. No contact form and no subscribe form.
  */
 
-import { StubNotice } from '@/components/ui/StubNotice';
+import { ContactDetails } from '@/components/contact/ContactDetails';
 
-export function ContactPage() {
-  return <StubNotice title="Contact" />;
+export function ContactPage({
+  email,
+  social,
+}: {
+  email: string;
+  social: readonly { label: string; href: string }[];
+}) {
+  return (
+    <main className="bg-white">
+      <div className="mx-auto max-w-3xl px-5 py-16 md:px-8 md:py-24">
+        <h1 className="font-serif text-4xl tracking-tight text-ink md:text-5xl">Still have Questions?</h1>
+        <ContactDetails email={email} social={social} />
+      </div>
+    </main>
+  );
 }

@@ -6,7 +6,7 @@ Format rules (ArchieML, `:end`, strict schema) are in `docs/spec.md` → Content
 
 ## Current Doc (in scope)
 
-`home_page`, `about_us` and `program_info` are in the Doc and the schema. The schema is strict, so any other top-level section in the Doc is an "unknown key" error until it is added here.
+`home_page`, `about_us`, `program_info` and `faq_list` are in the Doc and the schema. The schema is strict, so any other top-level section in the Doc is an "unknown key" error until it is added here.
 
 ### `home_page`
 
@@ -32,6 +32,15 @@ Shown at the top of `/apply` (docs/decisions.md D9), not on its own route.
 | --- | --- | --- | --- |
 | `program_info.eligibility` | rich text, multi-paragraph, must end with `:end` | Yes | Body of the Eligibility card |
 | `program_info.important_dates[]` | `label` and `date`, both one line of plain text | At least 1 | One row per date: label on the left, date on the right |
+
+### `faq_list`
+
+A top-level list, not a `{section}`. Each new `question:` line starts the next item.
+
+| Path | Type | Required | Shown on the page as |
+| --- | --- | --- | --- |
+| `faq_list[].question` | text, one line | Yes | The question |
+| `faq_list[].answer` | rich text. Use `:end` when the answer has more than one paragraph | Yes | The answer under that question |
 
 ### Content Doc setup
 
@@ -75,6 +84,13 @@ label: Application deadline
 date: March 1, 2027
 []
 {}
+
+[faq_list]
+question: Do I need a visa?
+answer: Yes. Apply before the trip.
+question: When is the program?
+answer: June 11 to June 20, 2026.
+[]
 ```
 
 ## Page text that does not come from the Doc
@@ -84,6 +100,8 @@ These are managed in code, not in the Doc:
 - Home: the hero image, the "Be part of the next cohort" band, the navigation bar, Donate / Apply buttons. The mission heading is `mission_headline` (the current site uses "Mission").
 - About: the "The team" label, the "Our Story" and "Our Program Directors" headings, team photos, and the same call-to-action band.
 - Apply: the "Apply to Join Us", "Eligibility", "Important Dates", and "Interested?" headings, and the support sentence under "Interested?". The Google Form, Givebutter, email, and Instagram URLs are in `lib/site.ts`.
+- FAQ: the "Frequently Asked Questions" heading and the Apply Today button.
+- Contact: the "Still have Questions?" heading. The email address and Instagram link are in `lib/site.ts`.
 - The Subscribe form is out of scope (see `docs/decisions.md`).
 
 ## Not yet defined (out of current scope)
@@ -92,19 +110,11 @@ Draft fields carried over from the original spec. They are not in the schema and
 
 | Path | Type | Required | Status |
 | --- | --- | --- | --- |
-| `faq_list[]` | `question`, `answer` (rich text) | At least 1; both keys in every item | Confirmed in spec |
 | `itinerary[]` | `day`, `title`, `details` | At least 1 | Draft |
 
 Draft Doc syntax for these sections (from the original spec):
 
 ```
-[faq_list]
-question: Do I need a visa?
-answer: Yes, you will need one.
-question: When is the program?
-answer: Summer 2027.
-[]
-
 [itinerary]
 day: Day 1
 title: Arrival in Phnom Penh
@@ -123,3 +133,4 @@ details: ...
 | 2026-12-02 | Added required one-line fields `home_page.hero_subtitle` and `home_page.mission_headline`. | They are on the hifi Home frame. Editors change them in the Doc. The real Doc still needs these two lines added by hand. |
 | 2026-12-02 | Moved `about_us` and `program_info` into the current Doc, using the draft field shapes. | The About page and the Program Info block on `/apply` are being built from the hifi frames. |
 | 2026-12-02 | No field changes. Fallback copy and fixed headings for home, about, and apply now follow the public site (rootedincambodia.weebly.com). | The pages were showing shortened or Figma-only sentences. |
+| 2026-12-03 | Moved `faq_list` into the current Doc: `question` (one line) and `answer` (rich text), at least one item. | The FAQ page is being built. Contact stays in `lib/site.ts` (D10) and is not a Doc section. |

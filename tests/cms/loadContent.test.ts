@@ -30,6 +30,10 @@ const otherSections = () => [
   line('date: March 1, 2027'),
   line('[]'),
   line('{}'),
+  line('[faq_list]'),
+  line('question: Do I need a visa?'),
+  line('answer: Yes.'),
+  line('[]'),
 ];
 
 const otherContent = {
@@ -41,6 +45,7 @@ const otherContent = {
     eligibility: 'Eligible.',
     important_dates: [{ label: 'Application deadline', date: 'March 1, 2027' }],
   },
+  faq_list: [{ question: 'Do I need a visa?', answer: 'Yes.' }],
 };
 
 const validDoc = () =>

@@ -77,8 +77,13 @@ flowchart TD
   P --> AP["pages/ApplyPage ✓"]
   AP --> ID["apply/ProgramInfo ✓"]
   AP --> EF["ui/EmbedFrame (stub)"]
+  P --> FQ["pages/FaqPage ✓"]
+  FQ --> FL["faq/FaqList ✓"]
+  FQ --> RT
+  P --> CP["pages/ContactPage ✓"]
+  CP --> CD["contact/ContactDetails ✓"]
   P --> DP["pages/DonatePage"] --> EF
-  P --> OP["pages/Itinerary, PhotoArchive, Faq, Contact<br/>sections planned: ItineraryList, PhotoGrid, FaqList, ContactDetails"]
+  P --> OP["pages/Itinerary, PhotoArchive<br/>sections planned: ItineraryList, PhotoGrid"]
 ```
 
 **UI states.** The site is mostly static, so state is small and local (D13):
@@ -204,7 +209,9 @@ flowchart LR
 | `layout/SocialLinks` | Built; footer shows the Instagram link from `CONTACT.social` |
 | `components/pages/AboutPage`, `about/StorySection`, `about/TeamSection` | Built from the hifi About frame (photos are placeholders) |
 | `components/pages/ApplyPage`, `apply/ProgramInfo` | Built; copy and the form link follow the current public site |
+| `components/pages/FaqPage`, `faq/FaqList` | Built from the current public FAQ |
+| `components/pages/ContactPage`, `contact/ContactDetails` | Built; email and Instagram from `lib/site.ts` (D10). No form |
 | `ui/EmbedFrame`, other `pages/*` | Stubs |
-| `lib/site.ts` | Navigation filled in; contact and embed URLs TODO |
+| `lib/site.ts` | Navigation, contact details, and embed URLs filled in |
 
 Stubs have a doc comment describing the planned behaviour and `TODO(...)` notes (D12). Search for `TODO(` to list the remaining work.
