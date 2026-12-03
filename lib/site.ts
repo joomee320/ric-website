@@ -23,20 +23,24 @@ export const CTA_ITEMS = [
 
 /**
  * Contact details for /contact and the footer (D10).
- * TODO(contact): fill in with RiC's real email and social profile URLs.
+ * Email and Instagram are the public details on rootedincambodia.weebly.com.
  */
 export const CONTACT = {
-  email: '',
-  social: [] as { label: string; href: string }[],
+  email: 'rootedincambodia@gmail.com',
+  social: [{ label: 'Instagram', href: 'https://www.instagram.com/rootedincambodia/' }],
 };
 
 /**
  * Third-party embeds (docs/spec.md → Tech stack: Donations, Applications).
- * TODO(embeds): add the Givebutter campaign URL and the Google Form URL.
- *   - Each needs the embed URL (for the iframe/widget) and the plain page URL
- *     (shown as a link when the embed fails to load).
+ * Page URLs are the public Givebutter campaign and Google Form from the current site.
+ * embedUrl is the form address used once EmbedFrame renders an iframe.
  */
 export const EMBEDS = {
-  givebutter: { embedUrl: '', pageUrl: '' },
-  applicationForm: { embedUrl: '', pageUrl: '' },
+  givebutter: { embedUrl: '', pageUrl: 'https://givebutter.com/RootedinCambodia' },
+  applicationForm: {
+    embedUrl:
+      'https://docs.google.com/forms/d/e/1FAIpQLSfraX78C7Oq6UovaXcmwdbqkRgnZ8bx0HWI3lwMl0cHi3-D1A/viewform?embedded=true',
+    pageUrl:
+      'https://docs.google.com/forms/d/e/1FAIpQLSfraX78C7Oq6UovaXcmwdbqkRgnZ8bx0HWI3lwMl0cHi3-D1A/viewform',
+  },
 };

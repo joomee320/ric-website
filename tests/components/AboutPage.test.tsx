@@ -23,9 +23,9 @@ test('Content model: AboutPage shows the story and one card per team member', ()
       ctaItems={[{ href: '/apply', label: 'Apply Now', variant: 'solid' }]}
     />,
   );
-  expect(out).toContain('Our story');
+  expect(out).toContain('Our Story');
   expect(out).toContain('Two friends started this.');
-  expect(out).toContain('Program directors');
+  expect(out).toContain('Our Program Directors');
   expect(out).toContain('Sophy Yem');
   expect(out).toContain('Navin Moul');
   expect(out).toContain('Be part of the next cohort');

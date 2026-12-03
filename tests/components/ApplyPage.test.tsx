@@ -15,20 +15,30 @@ const content = {
   important_dates: [{ label: 'Application deadline', date: 'March 1, 2027' }],
 };
 
+const support = { email: 'rootedincambodia@gmail.com', donateUrl: 'https://givebutter.com/RootedinCambodia' };
+
 test('Content model: ApplyPage shows eligibility, dates, and a note when the form URL is empty', () => {
-  const out = renderToStaticMarkup(<ApplyPage content={content} form={{ embedUrl: '', pageUrl: '' }} />);
-  expect(out).toContain('Is this program for you?');
+  const out = renderToStaticMarkup(
+    <ApplyPage content={content} form={{ embedUrl: '', pageUrl: '' }} support={support} />,
+  );
+  expect(out).toContain('Apply to Join Us');
   expect(out).toContain('Be between 21 and 26.');
   expect(out).toContain('Application deadline');
   expect(out).toContain('March 1, 2027');
+  expect(out).toContain('Interested?');
+  expect(out).toContain('href="mailto:rootedincambodia@gmail.com"');
+  expect(out).toContain('href="https://givebutter.com/RootedinCambodia"');
   expect(out).toContain('The application form link has not been added yet.');
-  expect(out).toContain('href="/itinerary"');
   expect(out).toContain('href="#application"');
 });
 
 test('ApplyPage shows the form link when a page URL is set', () => {
   const out = renderToStaticMarkup(
-    <ApplyPage content={content} form={{ embedUrl: '', pageUrl: 'https://forms.example/apply' }} />,
+    <ApplyPage
+      content={content}
+      form={{ embedUrl: '', pageUrl: 'https://forms.example/apply' }}
+      support={support}
+    />,
   );
   expect(out).toContain('href="https://forms.example/apply"');
   expect(out).not.toContain('has not been added yet');

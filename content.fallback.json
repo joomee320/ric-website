@@ -1,32 +1,36 @@
 {
   "home_page": {
-    "hero_title": "Rooted in Cambodia",
-    "hero_subtitle": "Cultural immersion for Cambodian Americans",
-    "mission_headline": "Reconnecting young Cambodian Americans with their roots.",
-    "mission_statement": "Rooted in Cambodia is a transformative program for Cambodian Americans, ages 21–26, offering a unique opportunity to connect with Cambodia, the culture and language, and their own family and family history. This immersive and experiential program allows first time travelers to Cambodia to engage within a safe and supportive cohort environment led by Cambodian Americans who have lived and worked in Cambodia.\n\nRooted in Cambodia cohorts are intentionally small with up to six participants."
+    "hero_title": "Rooted In Cambodia",
+    "hero_subtitle": "An experiential journey of healing, learning and reconnection",
+    "mission_headline": "Mission",
+    "mission_statement": "Rooted in Cambodia is a transformative program for Cambodian Americans, ages 21 - 26, offering a unique opportunity to connect with Cambodia, the culture and language, and their own family and family history. This immersive and experiential program allows first time travelers to Cambodia to engage within a safe and supportive cohort environment led by Cambodian Americans who have lived and worked in Cambodia. Rooted in Cambodia cohorts are intentionally small with up to six participants."
   },
   "about_us": {
-    "story_text": "Rooted in Cambodia began with two friends, Sophy and Navin, who often found themselves reflecting on what it meant to grow up Cambodian in America. As children of refugees, they were raised on fragmented stories of a homeland framed by war. Living and working in Cambodia strengthened their connection to the country and their families, and opened pathways to personal healing.\n\nYears later, they were ready to bring that dream to life. What began as an idea over coffee has become a journey of rediscovery, a way for Cambodian Americans to explore their heritage, connect with local partners, and find belonging.",
+    "story_text": "Rooted in Cambodia began with two friends, Sophy and Navin, who often found themselves reflecting on what it meant to grow up Cambodian in America - occupying a liminal space of being not quite “Khmer” enough, yet not seen as \"American\" either. As children of refugees, they were raised on fragmented stories of a homeland framed by war. They bonded over their similar experiences of living and working in Cambodia and shared stories of the country’s incredible beauty and its overwhelming heartache. These experiences shaped Navin and Sophy, strengthening their connection to the country and their families, and opened pathways to personal healing. It also sparked a longing to connect with other Cambodian Americans and support their communities. They watched friends from other backgrounds join heritage programs like Birthright and Love Boat, traveling back to learn about and honor their history and culture. They couldn’t help but feel a pang of envy that nothing similar existed for Cambodian Americans. Those conversations - full of longing, curiosity, and love - planted a seed.\n\nYears later, they found themselves ready to bring that dream to life. Rooted in Cambodia was born from friendship, from a shared desire to return home and create space for others to do the same. What began as an idea over coffee has become a journey of rediscovery, a way for Cambodian Americans to explore their heritage, connect with local partners, and find belonging in both the Cambodia of today and the one carried in their hearts.",
     "team": [
       {
         "name": "Sophy Yem",
         "role": "Program Director",
-        "bio": "Sophy Yem is a Cambodian American who co-founded Rooted in Cambodia with Navin to help younger Khmers connect with their heritage and culture. She is based in Boston with her family."
+        "bio": "Sophy Yem, a proud Cambodian American, leads Surdna's capacity and infrastructure portfolio, dedicated to strengthening the capacity and fostering equitable practices of nonprofits, philanthropy-serving organizations, donor collaboratives, and family foundations. Sophy received her Bachelor of Arts in Sociology and Political Science from Brandeis University and Master of Social Work from the University of Pennsylvania (UPenn).\n\nInspired by her deep love for Cambodia, she co-founded Rooted in Cambodia with Navin to help younger Khmers connect with their heritage and culture. She is based in Boston with her husband, two sons, and their rescue pup, Tofu. She volunteers with animal rescue groups and served on the AAPI Civic Engagement Fund advisory board, all while embracing her passions for traveling to Cambodia and beyond, savoring delicious food, nurturing plants, and cheering for Boston sports."
       },
       {
         "name": "Navin Moul",
         "role": "Program Director",
-        "bio": "Navin Moul is a Cambodian American who has lived, worked, and studied in Cambodia. She co-founded Rooted in Cambodia with Sophy and co-founded the Devata Giving Circle."
+        "bio": "Navin Moul is a Cambodian American professional with extensive experience in the fields of philanthropy, immigration, human and civil rights. Raised in the Pacific Northwest, Navin has lived, worked and studied in Cambodia conducting research on the impacts of deportation and working to support the development of a robust civil society. She co-founded the Devata Giving Circle, the first and only Cambodian-American women giving circle in the country that raises funds to support and advance the leadership of Cambodian American women and girls.\n\nShe holds a bachelor's degree in American Cultural Studies as well as an English as a Second Language teaching certificate from Western Washington University and a master's degree in Comparative Ethnic Studies from the University of California, Berkeley."
       }
     ]
   },
   "program_info": {
-    "eligibility": "You can apply if you meet all of these.\n\nBe between 21 and 26 years old at the time of the trip.\n\nBe of Cambodian descent and identify as Cambodian American.\n\nBe a U.S. resident with a valid passport at the time of the program.\n\nHave never traveled to Cambodia.",
+    "eligibility": "To be eligible for this program, applications must meet the following criteria:\n\nBe between 21 and 26 years old at the time of the trip.\n\nBe of Cambodian descent and identify as Cambodian American.\n\nBe a U.S. resident with a valid passport at the time of the program.\n\nHave never traveled to Cambodia.",
     "important_dates": [
-      { "label": "Applications open", "date": "Date to be announced" },
-      { "label": "Application deadline", "date": "Date to be announced" },
-      { "label": "Decisions sent", "date": "Date to be announced" },
-      { "label": "Program in Cambodia", "date": "Date to be announced" }
+      { "label": "Applications Open", "date": "Dec. 15, 2025" },
+      { "label": "Applications Due", "date": "Feb. 8, 2026 (11:59 pm PST)" },
+      { "label": "Virtual Interviews", "date": "Feb. - Mar. 2026" },
+      { "label": "Decisions", "date": "End of Mar. 2026" },
+      { "label": "Pre-program Virtual Meet & Greet", "date": "May 2026" },
+      { "label": "Orientation", "date": "Mid - End of May 2026" },
+      { "label": "Rooted in Cambodia Trip", "date": "Jun. 11, 2026 - Jun. 20, 2026" },
+      { "label": "Post Trip Debrief", "date": "End of Jul. 2026 to Beginning of Aug. 2026" }
     ]
   }
 }

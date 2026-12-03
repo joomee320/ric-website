@@ -4,7 +4,7 @@
  *
  * Sections, top to bottom (Figma: hifi Home):
  *   Hero            placeholder image, hero_title, hero_subtitle, Apply / Donate
- *   MissionSection  "Our mission", mission_headline, mission_statement
+ *   MissionSection  mission_headline, mission_statement
  *   CtaRow          "Be part of the next cohort", Donate / Apply
  * The header and footer come from the root layout, not this page.
  */

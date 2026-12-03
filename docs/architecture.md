@@ -201,9 +201,9 @@ flowchart LR
 | `lib/cms/getContent.ts` | Built (fallback only); snapshot and cache in step 4 |
 | `lib/cms/snapshot.ts`, `app/api/publish/route.ts` (501), `apps-script/Code.gs` | Stubs (steps 4–6) |
 | `components/pages/HomePage`, `home/Hero`, `home/MissionSection`, `home/CtaRow`, `layout/SiteHeader`, `layout/NavLinks`, `layout/SiteFooter`, `ui/RichText`, `ui/ButtonLink` | Built from the hifi Home frame (colours sampled; hero photo still a placeholder) |
-| `layout/SocialLinks` | Built; renders nothing until `CONTACT.social` has URLs |
+| `layout/SocialLinks` | Built; footer shows the Instagram link from `CONTACT.social` |
 | `components/pages/AboutPage`, `about/StorySection`, `about/TeamSection` | Built from the hifi About frame (photos are placeholders) |
-| `components/pages/ApplyPage`, `apply/ProgramInfo` | Built from the hifi Program Info frame; the form link is still empty |
+| `components/pages/ApplyPage`, `apply/ProgramInfo` | Built; copy and the form link follow the current public site |
 | `ui/EmbedFrame`, other `pages/*` | Stubs |
 | `lib/site.ts` | Navigation filled in; contact and embed URLs TODO |
 

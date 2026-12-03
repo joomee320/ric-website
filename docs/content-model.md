@@ -48,9 +48,9 @@ Paste this into the content Doc as the starting point:
 
 ```
 {home_page}
-hero_title: Rooted in Cambodia
-hero_subtitle: Cultural immersion for Cambodian Americans
-mission_headline: Reconnecting young Cambodian Americans with their roots.
+hero_title: Rooted In Cambodia
+hero_subtitle: An experiential journey of healing, learning and reconnection
+mission_headline: Mission
 mission_statement: First paragraph.
 
 Second paragraph.
@@ -81,9 +81,9 @@ date: March 1, 2027
 
 These are managed in code, not in the Doc:
 
-- Home: the "Our mission" label, the hero image, the "Be part of the next cohort" band, the navigation bar, Donate / Apply buttons, social icons.
-- About: the "About us" and "The team" labels, the "Our story" and "Program directors" headings, team photos, and the same call-to-action band.
-- Apply: the "Program info" label, the "Is this program for you?" heading and its intro line, the "Eligibility" and "Important dates" headings, and the "Ready to apply?" band. The Google Form URL is in `lib/site.ts`.
+- Home: the hero image, the "Be part of the next cohort" band, the navigation bar, Donate / Apply buttons. The mission heading is `mission_headline` (the current site uses "Mission").
+- About: the "The team" label, the "Our Story" and "Our Program Directors" headings, team photos, and the same call-to-action band.
+- Apply: the "Apply to Join Us", "Eligibility", "Important Dates", and "Interested?" headings, and the support sentence under "Interested?". The Google Form, Givebutter, email, and Instagram URLs are in `lib/site.ts`.
 - The Subscribe form is out of scope (see `docs/decisions.md`).
 
 ## Not yet defined (out of current scope)
@@ -122,3 +122,4 @@ details: ...
 | 2026-11-18 | `mission_statement`: Shift+Enter now shows as a line break (D7). No schema change. | The real Doc showed the break was lost on the page |
 | 2026-12-02 | Added required one-line fields `home_page.hero_subtitle` and `home_page.mission_headline`. | They are on the hifi Home frame. Editors change them in the Doc. The real Doc still needs these two lines added by hand. |
 | 2026-12-02 | Moved `about_us` and `program_info` into the current Doc, using the draft field shapes. | The About page and the Program Info block on `/apply` are being built from the hifi frames. |
+| 2026-12-02 | No field changes. Fallback copy and fixed headings for home, about, and apply now follow the public site (rootedincambodia.weebly.com). | The pages were showing shortened or Figma-only sentences. |

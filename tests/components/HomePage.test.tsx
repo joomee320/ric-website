@@ -26,7 +26,6 @@ test('Content model: HomePage shows the home_page fields and the call-to-action 
   const out = renderToStaticMarkup(<HomePage content={content} ctaItems={ctaItems} />);
   expect(out).toContain('Rooted in Cambodia');
   expect(out).toContain('Cultural immersion for Cambodian Americans');
-  expect(out).toContain('Our mission');
   expect(out).toContain('Reconnecting young Cambodian Americans with their roots.');
   expect(out).toContain('<p>We <strong>heal</strong>.</p>');
   expect(out).toContain('<p>We learn.</p>');

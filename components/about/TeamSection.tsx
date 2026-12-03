@@ -12,7 +12,7 @@ export function TeamSection({ team }: { team: SiteContent['about_us']['team'] })
     <section className="bg-paper">
       <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
         <p className="text-xs font-medium tracking-[0.16em] text-olive uppercase">The team</p>
-        <h2 className="mt-3 font-serif text-4xl tracking-tight text-ink">Program directors</h2>
+        <h2 className="mt-3 font-serif text-4xl tracking-tight text-ink">Our Program Directors</h2>
         <ul className="mt-10 grid gap-8 md:grid-cols-2">
           {team.map((person) => (
             <li key={person.name} className="overflow-hidden rounded-lg border border-line bg-white">
