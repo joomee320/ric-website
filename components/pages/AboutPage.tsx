@@ -1,19 +1,31 @@
 /**
- * About page (/about) — STUB (docs/decisions.md D9, D12).
+ * About page (/about). Composes the hifi About Us frame (D14).
+ * Presentational only: Doc content and the call-to-action buttons arrive as props.
  *
- * Content: Doc section `about_us` (story_text, team[]); team photos are files in
- * public/ matched by team member name (D12; see docs/spec.md → Open questions,
- * "Team bios").
- *
- * TODO(about):
- *   - Confirm the about_us fields, then add them to docs/content-model.md and
- *     the schema (lib/cms/schema.ts) together.
- *   - Props: content: SiteContent['about_us'] (import type only).
- *   - story_text via RichText; one card per team member.
+ * Sections, top to bottom:
+ *   StorySection  photo placeholder, "Our story", about_us.story_text
+ *   TeamSection   program director cards from about_us.team
+ *   CtaRow        "Be part of the next cohort"
  */
 
-import { StubNotice } from '@/components/ui/StubNotice';
+import type { SiteContent } from '@/lib/cms/schema';
+import { StorySection } from '@/components/about/StorySection';
+import { TeamSection } from '@/components/about/TeamSection';
+import { CtaRow } from '@/components/home/CtaRow';
+import type { CtaItem } from '@/components/ui/ButtonLink';
 
-export function AboutPage() {
-  return <StubNotice title="About" />;
+export function AboutPage({
+  content,
+  ctaItems,
+}: {
+  content: SiteContent['about_us'];
+  ctaItems: readonly CtaItem[];
+}) {
+  return (
+    <main>
+      <StorySection markdown={content.story_text} />
+      <TeamSection team={content.team} />
+      <CtaRow items={ctaItems} />
+    </main>
+  );
 }

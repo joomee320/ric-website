@@ -47,7 +47,7 @@ function missionFromFixture(): string {
 }
 
 describe('Real Doc fixture: loadContent()', () => {
-  test('reports the two home fields the Doc does not have yet, and no dropped text (D1)', async () => {
+  test('reports the home fields and sections the Doc does not have yet, and no dropped text (D1)', async () => {
     const result = await loadContent(async () => document);
     expect(result).toEqual({
       ok: false,
@@ -55,6 +55,8 @@ describe('Real Doc fixture: loadContent()', () => {
       issues: [
         MESSAGES.fieldMissing('Home page subtitle', 'hero_subtitle'),
         MESSAGES.fieldMissing('Home page mission headline', 'mission_headline'),
+        MESSAGES.sectionMissing('about_us'),
+        MESSAGES.sectionMissing('program_info'),
       ],
     });
   });

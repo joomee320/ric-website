@@ -12,6 +12,37 @@ type DocElement = NonNullable<NonNullable<DocsDocument['body']>['content']>[numb
 const doc = (...content: DocElement[]): DocsDocument => ({ body: { content } });
 const fetchOf = (document: DocsDocument) => async () => document;
 
+const otherSections = () => [
+  line('{about_us}'),
+  line('story_text: Story.'),
+  line(':end'),
+  line('[.team]'),
+  line('name: Sophy Yem'),
+  line('role: Program Director'),
+  line('bio: Bio.'),
+  line('[]'),
+  line('{}'),
+  line('{program_info}'),
+  line('eligibility: Eligible.'),
+  line(':end'),
+  line('[.important_dates]'),
+  line('label: Application deadline'),
+  line('date: March 1, 2027'),
+  line('[]'),
+  line('{}'),
+];
+
+const otherContent = {
+  about_us: {
+    story_text: 'Story.',
+    team: [{ name: 'Sophy Yem', role: 'Program Director', bio: 'Bio.' }],
+  },
+  program_info: {
+    eligibility: 'Eligible.',
+    important_dates: [{ label: 'Application deadline', date: 'March 1, 2027' }],
+  },
+};
+
 const validDoc = () =>
   doc(
     line('{home_page}'),
@@ -29,6 +60,7 @@ const validDoc = () =>
     line('Second paragraph.'),
     line(':end'),
     line('{}'),
+    ...otherSections(),
   );
 
 afterEach(() => {
@@ -47,6 +79,7 @@ describe('Architecture: loadContent pipeline (fetch → flatten → archieml →
           mission_statement:
             'An **experiential** journey with [SEAFN](https://seafn.org).\n\nSecond paragraph.',
         },
+        ...otherContent,
       },
     });
   });
@@ -68,6 +101,7 @@ describe('Architecture: loadContent pipeline (fetch → flatten → archieml →
           line('mission_headline: H'),
           line('mission_statement: M'),
           line('{}'),
+          ...otherSections(),
         ),
       ),
     );
@@ -90,6 +124,7 @@ describe('Architecture: loadContent pipeline (fetch → flatten → archieml →
           line(''),
           line('Second paragraph.'),
           line('{}'),
+          ...otherSections(),
         ),
       ),
     );
@@ -111,6 +146,7 @@ describe('Architecture: loadContent pipeline (fetch → flatten → archieml →
           line('mission_statement: Line one\u000bLine two'),
           line(':end'),
           line('{}'),
+          ...otherSections(),
         ),
       ),
     );

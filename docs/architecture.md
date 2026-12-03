@@ -70,11 +70,15 @@ flowchart TD
   HP --> CR["home/CtaRow ✓"]
   MS --> RT["ui/RichText ✓"]
   CR --> B2["ui/ButtonLink ×2"]
-  P --> AP["pages/ApplyPage"]
-  AP --> ID["apply/ProgramInfo (planned)"]
-  AP --> EF["ui/EmbedFrame (client)"]
+  P --> AB["pages/AboutPage ✓"]
+  AB --> SS["about/StorySection ✓"]
+  AB --> TS["about/TeamSection ✓"]
+  AB --> CR
+  P --> AP["pages/ApplyPage ✓"]
+  AP --> ID["apply/ProgramInfo ✓"]
+  AP --> EF["ui/EmbedFrame (stub)"]
   P --> DP["pages/DonatePage"] --> EF
-  P --> OP["pages/About, Itinerary, PhotoArchive, Faq, Contact<br/>sections planned: TeamGrid, ItineraryList, PhotoGrid, FaqList, ContactDetails"]
+  P --> OP["pages/Itinerary, PhotoArchive, Faq, Contact<br/>sections planned: ItineraryList, PhotoGrid, FaqList, ContactDetails"]
 ```
 
 **UI states.** The site is mostly static, so state is small and local (D13):
@@ -198,6 +202,8 @@ flowchart LR
 | `lib/cms/snapshot.ts`, `app/api/publish/route.ts` (501), `apps-script/Code.gs` | Stubs (steps 4–6) |
 | `components/pages/HomePage`, `home/Hero`, `home/MissionSection`, `home/CtaRow`, `layout/SiteHeader`, `layout/NavLinks`, `layout/SiteFooter`, `ui/RichText`, `ui/ButtonLink` | Built from the hifi Home frame (colours sampled; hero photo still a placeholder) |
 | `layout/SocialLinks` | Built; renders nothing until `CONTACT.social` has URLs |
+| `components/pages/AboutPage`, `about/StorySection`, `about/TeamSection` | Built from the hifi About frame (photos are placeholders) |
+| `components/pages/ApplyPage`, `apply/ProgramInfo` | Built from the hifi Program Info frame; the form link is still empty |
 | `ui/EmbedFrame`, other `pages/*` | Stubs |
 | `lib/site.ts` | Navigation filled in; contact and embed URLs TODO |
 

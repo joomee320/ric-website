@@ -4,5 +4,29 @@
     "hero_subtitle": "Cultural immersion for Cambodian Americans",
     "mission_headline": "Reconnecting young Cambodian Americans with their roots.",
     "mission_statement": "Rooted in Cambodia is a transformative program for Cambodian Americans, ages 21–26, offering a unique opportunity to connect with Cambodia, the culture and language, and their own family and family history. This immersive and experiential program allows first time travelers to Cambodia to engage within a safe and supportive cohort environment led by Cambodian Americans who have lived and worked in Cambodia.\n\nRooted in Cambodia cohorts are intentionally small with up to six participants."
+  },
+  "about_us": {
+    "story_text": "Rooted in Cambodia began with two friends, Sophy and Navin, who often found themselves reflecting on what it meant to grow up Cambodian in America. As children of refugees, they were raised on fragmented stories of a homeland framed by war. Living and working in Cambodia strengthened their connection to the country and their families, and opened pathways to personal healing.\n\nYears later, they were ready to bring that dream to life. What began as an idea over coffee has become a journey of rediscovery, a way for Cambodian Americans to explore their heritage, connect with local partners, and find belonging.",
+    "team": [
+      {
+        "name": "Sophy Yem",
+        "role": "Program Director",
+        "bio": "Sophy Yem is a Cambodian American who co-founded Rooted in Cambodia with Navin to help younger Khmers connect with their heritage and culture. She is based in Boston with her family."
+      },
+      {
+        "name": "Navin Moul",
+        "role": "Program Director",
+        "bio": "Navin Moul is a Cambodian American who has lived, worked, and studied in Cambodia. She co-founded Rooted in Cambodia with Sophy and co-founded the Devata Giving Circle."
+      }
+    ]
+  },
+  "program_info": {
+    "eligibility": "You can apply if you meet all of these.\n\nBe between 21 and 26 years old at the time of the trip.\n\nBe of Cambodian descent and identify as Cambodian American.\n\nBe a U.S. resident with a valid passport at the time of the program.\n\nHave never traveled to Cambodia.",
+    "important_dates": [
+      { "label": "Applications open", "date": "Date to be announced" },
+      { "label": "Application deadline", "date": "Date to be announced" },
+      { "label": "Decisions sent", "date": "Date to be announced" },
+      { "label": "Program in Cambodia", "date": "Date to be announced" }
+    ]
   }
 }

@@ -1,7 +1,8 @@
-// /apply — STUB route (docs/decisions.md D9, D12). Thin connector only:
-// TODO: call getContent() for content.program_info and pass EMBEDS.applicationForm from lib/site.ts.
 import { ApplyPage } from '@/components/pages/ApplyPage';
+import { getContent } from '@/lib/cms/getContent';
+import { EMBEDS } from '@/lib/site';
 
-export default function Page() {
-  return <ApplyPage />;
+export default async function Page() {
+  const content = await getContent();
+  return <ApplyPage content={content.program_info} form={EMBEDS.applicationForm} />;
 }

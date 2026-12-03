@@ -1,7 +1,8 @@
-// /about — STUB route (docs/decisions.md D9, D12). Thin connector only:
-// TODO: call getContent() and pass content.about_us once the section exists.
 import { AboutPage } from '@/components/pages/AboutPage';
+import { getContent } from '@/lib/cms/getContent';
+import { CTA_ITEMS } from '@/lib/site';
 
-export default function Page() {
-  return <AboutPage />;
+export default async function Page() {
+  const content = await getContent();
+  return <AboutPage content={content.about_us} ctaItems={CTA_ITEMS} />;
 }

@@ -12,12 +12,31 @@ const requiredText = () => z.string().trim().min(1);
 const oneLine = () =>
   requiredText().refine((value) => !value.includes('\n'), { message: 'one_line' });
 
+const teamMember = z.strictObject({
+  name: oneLine(),
+  role: oneLine(),
+  bio: requiredText(),
+});
+
+const importantDate = z.strictObject({
+  label: oneLine(),
+  date: oneLine(),
+});
+
 export const SiteContentSchema = z.strictObject({
   home_page: z.strictObject({
     hero_title: oneLine(),
     hero_subtitle: oneLine(),
     mission_headline: oneLine(),
     mission_statement: requiredText(), // Markdown: bold, italic, links
+  }),
+  about_us: z.strictObject({
+    story_text: requiredText(),
+    team: z.array(teamMember).min(1),
+  }),
+  program_info: z.strictObject({
+    eligibility: requiredText(),
+    important_dates: z.array(importantDate).min(1),
   }),
 });
 
@@ -35,6 +54,8 @@ export type CheckResult =
 
 const SECTION_LABELS: Record<string, string> = {
   home_page: 'Home page',
+  about_us: 'About us',
+  program_info: 'Program info',
 };
 
 const FIELD_LABELS: Record<string, string> = {
@@ -42,6 +63,14 @@ const FIELD_LABELS: Record<string, string> = {
   'home_page.hero_subtitle': 'Home page subtitle',
   'home_page.mission_headline': 'Home page mission headline',
   'home_page.mission_statement': 'Home page mission statement',
+  'about_us.story_text': 'About us story',
+  'program_info.eligibility': 'Program info eligibility',
+};
+
+// Repeating blocks. The key is the path up to the array.
+const LISTS: Record<string, { item: string; block: string }> = {
+  'about_us.team': { item: 'Team member', block: 'team' },
+  'program_info.important_dates': { item: 'Important date', block: 'important_dates' },
 };
 
 /** Max dropped lines listed one by one; the rest are summarised in one message. */
@@ -67,6 +96,12 @@ export const MESSAGES = {
   fieldEmpty: (label: string, key: string) => `${label} is empty. Add text after ${key}:`,
   fieldOneLine: (label: string, key: string) =>
     `${label} must be a single line. Remove the extra lines after ${key}: and the :end line.`,
+  listMissing: (item: string, block: string) =>
+    `${item}s are missing. Add a [.${block}] block with its fields, then a line [].`,
+  listEmpty: (item: string, block: string) =>
+    `${item}s need at least one item. Add a [.${block}] block with its fields, then a line [].`,
+  listItemShape: (item: string, index: number) =>
+    `${item} ${index} must be a block of fields, not a single value.`,
   unknownKey: (name: string, section: string, suggestion: string | null, allowed: string[]) =>
     suggestion
       ? `${name}: did you mean ${suggestion}? (${section} section)`
@@ -143,13 +178,25 @@ function fieldMessage(issue: z.core.$ZodIssue, input: unknown): string {
     return missing ? MESSAGES.sectionMissing(section) : MESSAGES.sectionWrongShape(section);
   }
 
-  const label = FIELD_LABELS[pathKey(path)];
-  if (path.length === 2 && label) {
+  const list = listAt(path);
+  if (list && list.index === undefined) {
+    if (missing) return MESSAGES.listMissing(list.info.item, list.info.block);
+    if (issue.code === 'too_small') return MESSAGES.listEmpty(list.info.item, list.info.block);
+  }
+  if (list?.index !== undefined && list.field === undefined) {
+    return MESSAGES.listItemShape(list.info.item, list.index + 1);
+  }
+
+  const label = list?.field
+    ? `${list.info.item} ${list.index! + 1} ${list.field}`
+    : FIELD_LABELS[pathKey(path)];
+  const fieldKey = list?.field ?? key;
+  if (label) {
     if (issue.code === 'invalid_type') {
-      return missing ? MESSAGES.fieldMissing(label, key) : MESSAGES.fieldNotText(label, key);
+      return missing ? MESSAGES.fieldMissing(label, fieldKey) : MESSAGES.fieldNotText(label, fieldKey);
     }
-    if (issue.code === 'too_small') return MESSAGES.fieldEmpty(label, key);
-    if (issue.code === 'custom' && issue.message === 'one_line') return MESSAGES.fieldOneLine(label, key);
+    if (issue.code === 'too_small') return MESSAGES.fieldEmpty(label, fieldKey);
+    if (issue.code === 'custom' && issue.message === 'one_line') return MESSAGES.fieldOneLine(label, fieldKey);
   }
   return MESSAGES.unexpected(pathKey(path) || '(top level)', issue.message);
 }
@@ -188,11 +235,36 @@ function valueAt(input: unknown, path: PropertyKey[]): unknown {
 }
 
 // Keys the schema allows in the object at `path`.
+function isIndex(segment: PropertyKey): boolean {
+  return typeof segment === 'number' || (typeof segment === 'string' && /^\d+$/.test(segment));
+}
+
+function listAt(path: PropertyKey[]): { info: { item: string; block: string }; index?: number; field?: string } | null {
+  for (let i = 0; i < path.length; i++) {
+    if (!isIndex(path[i])) continue;
+    const info = LISTS[path.slice(0, i).map(String).join('.')];
+    if (!info) return null;
+    const field = path[i + 1];
+    return { info, index: Number(path[i]), field: field === undefined ? undefined : String(field) };
+  }
+  const info = LISTS[path.map(String).join('.')];
+  return info ? { info } : null;
+}
+
 function allowedKeysAt(path: PropertyKey[]): string[] {
   let schema: z.ZodType = SiteContentSchema;
   for (const segment of path) {
-    if (!(schema instanceof z.ZodObject)) return [];
-    schema = schema.shape[String(segment)];
+    if (schema instanceof z.ZodObject) {
+      const next = schema.shape[String(segment)];
+      if (!next) return [];
+      schema = next;
+      continue;
+    }
+    if (schema instanceof z.ZodArray && isIndex(segment)) {
+      schema = schema.element as z.ZodType;
+      continue;
+    }
+    return [];
   }
   return schema instanceof z.ZodObject ? Object.keys(schema.shape) : [];
 }

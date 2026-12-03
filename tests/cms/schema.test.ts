@@ -2,8 +2,49 @@ import { describe, expect, test } from 'vitest';
 import archieml from 'archieml';
 import { checkContent, MESSAGES, type SiteContent } from '../../lib/cms/schema';
 
+const SECTIONS = ['home_page', 'about_us', 'program_info'];
+
+// About and program info, appended so a home-only example still satisfies the schema.
+const OTHER_SECTIONS = `{about_us}
+story_text: Story.
+:end
+[.team]
+name: Sophy Yem
+role: Program Director
+bio: Bio.
+[]
+{}
+
+{program_info}
+eligibility: Eligible.
+:end
+[.important_dates]
+label: Application deadline
+date: March 1, 2027
+[]
+{}
+`;
+
+const aboutContent = {
+  story_text: 'Story.',
+  team: [{ name: 'Sophy Yem', role: 'Program Director', bio: 'Bio.' }],
+};
+
+const programContent = {
+  eligibility: 'Eligible.',
+  important_dates: [{ label: 'Application deadline', date: 'March 1, 2027' }],
+};
+
+function complete(text: string): string {
+  if (text.includes('{about_us}') || text.includes('{program_info}')) return text;
+  return `${text.trimEnd()}\n${OTHER_SECTIONS}`;
+}
+
 // Runs a Doc text through the same steps as Publish: archieml, then checkContent.
-const check = (text: string) => checkContent(archieml.load(text), text);
+const check = (text: string) => {
+  const full = complete(text);
+  return checkContent(archieml.load(full), full);
+};
 
 const HOME_KEYS = ['hero_title', 'hero_subtitle', 'mission_headline', 'mission_statement'];
 
@@ -38,6 +79,8 @@ describe('Content model: home_page', () => {
         mission_statement:
           'First paragraph with **bold**, _italic_ and [a link](https://example.org).\n\nSecond paragraph.',
       },
+      about_us: aboutContent,
+      program_info: programContent,
     };
     expect(result).toEqual({ ok: true, content: expected });
   });
@@ -117,15 +160,15 @@ describe('Done #2 / spec Error handling: unknown keys', () => {
     ]);
   });
 
-  test('a section outside current scope (about_us) is rejected', () => {
-    expect(issuesOf(`${VALID_DOC}\n{about_us}\nstory_text: S\n{}\n`)).toEqual([
-      MESSAGES.unknownSection('about_us', null, ['home_page']),
+  test('a section outside current scope (faq_list) is rejected', () => {
+    expect(issuesOf(`${VALID_DOC}\n{faq_list}\nquestion: Q\n{}\n`)).toEqual([
+      MESSAGES.unknownSection('faq_list', null, SECTIONS),
     ]);
   });
 
   test('misspelled section name gets one "did you mean", not also "section missing"', () => {
     expect(issuesOf('{homepage}\nhero_title: T\nmission_statement: M\n{}\n')).toEqual([
-      MESSAGES.unknownSection('homepage', 'home_page', ['home_page']),
+      MESSAGES.unknownSection('homepage', 'home_page', SECTIONS),
     ]);
   });
 
@@ -169,5 +212,84 @@ describe('Done #3 / D1: text dropped by a missing :end', () => {
 
   test('text inside :skip ... :endskip is intentionally hidden, not reported', () => {
     expect(check(`{home_page}\n:skip\nnote to self\n:endskip\nhero_title: T\n${ONE_LINES}\nmission_statement: M\n{}\n`).ok).toBe(true);
+  });
+});
+
+describe('Content model: about_us and program_info', () => {
+  test('a team member missing name is reported with the item number', () => {
+    const doc = `{home_page}
+hero_title: T
+${ONE_LINES}
+mission_statement: M
+{}
+{about_us}
+story_text: Story.
+:end
+[.team]
+role: Program Director
+bio: Bio.
+[]
+{}
+{program_info}
+eligibility: Eligible.
+:end
+[.important_dates]
+label: Application deadline
+date: March 1, 2027
+[]
+{}
+`;
+    expect(issuesOf(doc)).toEqual([MESSAGES.fieldMissing('Team member 1 name', 'name')]);
+  });
+
+  test('an empty team list is reported', () => {
+    const doc = `{home_page}
+hero_title: T
+${ONE_LINES}
+mission_statement: M
+{}
+{about_us}
+story_text: Story.
+:end
+[.team]
+[]
+{}
+{program_info}
+eligibility: Eligible.
+:end
+[.important_dates]
+label: Deadline
+date: March 1, 2027
+[]
+{}
+`;
+    expect(issuesOf(doc)).toEqual([MESSAGES.listEmpty('Team member', 'team')]);
+  });
+
+  test('a typo inside a team block suggests the key', () => {
+    const doc = `{home_page}
+hero_title: T
+${ONE_LINES}
+mission_statement: M
+{}
+{about_us}
+story_text: Story.
+:end
+[.team]
+nam: Sophy Yem
+role: Program Director
+bio: Bio.
+[]
+{}
+{program_info}
+eligibility: Eligible.
+:end
+[.important_dates]
+label: Deadline
+date: March 1, 2027
+[]
+{}
+`;
+    expect(issuesOf(doc)).toEqual(['nam: did you mean name? (About us section)']);
   });
 });

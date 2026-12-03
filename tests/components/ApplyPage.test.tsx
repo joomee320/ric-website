@@ -1,0 +1,35 @@
+import { expect, test, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ApplyPage } from '../../components/pages/ApplyPage';
+
+vi.mock('next/link', () => ({
+  default: ({ href, children, className }: { href: string; children: string; className?: string }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ),
+}));
+
+const content = {
+  eligibility: 'Be between 21 and 26.',
+  important_dates: [{ label: 'Application deadline', date: 'March 1, 2027' }],
+};
+
+test('Content model: ApplyPage shows eligibility, dates, and a note when the form URL is empty', () => {
+  const out = renderToStaticMarkup(<ApplyPage content={content} form={{ embedUrl: '', pageUrl: '' }} />);
+  expect(out).toContain('Is this program for you?');
+  expect(out).toContain('Be between 21 and 26.');
+  expect(out).toContain('Application deadline');
+  expect(out).toContain('March 1, 2027');
+  expect(out).toContain('The application form link has not been added yet.');
+  expect(out).toContain('href="/itinerary"');
+  expect(out).toContain('href="#application"');
+});
+
+test('ApplyPage shows the form link when a page URL is set', () => {
+  const out = renderToStaticMarkup(
+    <ApplyPage content={content} form={{ embedUrl: '', pageUrl: 'https://forms.example/apply' }} />,
+  );
+  expect(out).toContain('href="https://forms.example/apply"');
+  expect(out).not.toContain('has not been added yet');
+});
