@@ -1,25 +1,56 @@
+'use client';
+
 /**
- * Third-party embed with a plain-link fallback — STUB (docs/decisions.md D9, D12).
- * Used by /donate (Givebutter) and /apply (Google Form).
+ * Third-party embed with a plain-link fallback (docs/spec.md → Error handling).
+ * Used by /apply (Google Form). /donate will use it once Givebutter has an embed URL.
  *
- * Planned behaviour (docs/spec.md → Error handling, "embed fails to load"):
- *   - Render the embed (an <iframe>, or Givebutter's widget script).
- *   - If it has not loaded after a timeout, show a plain link to `pageUrl`
- *     instead, so visitors can still donate or apply.
- *   - The iframe has a descriptive `title` for screen readers.
- *
- * TODO(embeds):
- *   - Check Givebutter's current embed docs: iframe vs widget script, and the
- *     Content-Security-Policy it needs.
- *   - This becomes a client component ('use client') for the load timeout (D13).
- *   - Until then it renders only the fallback link.
+ * Renders an iframe when embedUrl is set. If that frame has not loaded after
+ * the timeout, the iframe is replaced by a link to pageUrl (D13: this is a
+ * client component so it can time the load).
+ * Givebutter's widget script is still not implemented; an empty embedUrl
+ * shows the pageUrl link only.
  */
 
-export function EmbedFrame({ title, pageUrl }: { title: string; embedUrl: string; pageUrl: string }) {
+import { useEffect, useState } from 'react';
+
+const LOAD_TIMEOUT_MS = 10000;
+
+export function EmbedFrame({
+  title,
+  embedUrl,
+  pageUrl,
+}: {
+  title: string;
+  embedUrl: string;
+  pageUrl: string;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!embedUrl || loaded) return;
+    const timer = window.setTimeout(() => setFailed(true), LOAD_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [embedUrl, loaded]);
+
   if (!pageUrl) return null;
+
+  if (!embedUrl || failed) {
+    return (
+      <p>
+        <a href={pageUrl} className="underline">
+          {title}
+        </a>
+      </p>
+    );
+  }
+
   return (
-    <p>
-      <a href={pageUrl}>{title}</a>
-    </p>
+    <iframe
+      src={embedUrl}
+      title={title}
+      onLoad={() => setLoaded(true)}
+      className="h-[1400px] w-full rounded-lg border border-line bg-white"
+    />
   );
 }

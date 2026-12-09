@@ -132,8 +132,7 @@ export const EMBEDS = {
   givebutter: { embedUrl: '', pageUrl: 'https://givebutter.com/RootedinCambodia' },
   applicationForm: {
     embedUrl:
-      'https://docs.google.com/forms/d/e/1FAIpQLSfraX78C7Oq6UovaXcmwdbqkRgnZ8bx0HWI3lwMl0cHi3-D1A/viewform?embedded=true',
-    pageUrl:
-      'https://docs.google.com/forms/d/e/1FAIpQLSfraX78C7Oq6UovaXcmwdbqkRgnZ8bx0HWI3lwMl0cHi3-D1A/viewform',
+      'https://docs.google.com/forms/d/e/1FAIpQLSc9O4hykBG29zdfhJwjXXnSUAU-x3EzNjn_9QHrq4mYDbRlkQ/viewform?embedded=true',
+    pageUrl: 'https://forms.gle/6WfN4hxQozGHeyts5',
   },
 };

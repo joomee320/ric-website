@@ -76,7 +76,7 @@ flowchart TD
   AB --> CR
   P --> AP["pages/ApplyPage ✓"]
   AP --> ID["apply/ProgramInfo ✓"]
-  AP --> EF["ui/EmbedFrame (stub)"]
+  AP --> EF["ui/EmbedFrame ✓"]
   P --> FQ["pages/FaqPage ✓"]
   FQ --> FL["faq/FaqList ✓"]
   FQ --> RT
@@ -215,7 +215,8 @@ flowchart LR
 | `components/pages/FaqPage`, `faq/FaqList` | Built from the current public FAQ |
 | `components/pages/ContactPage`, `contact/ContactDetails` | Built; email and Instagram from `lib/site.ts` (D10). No form |
 | `components/pages/PhotoArchivePage`, `photo-archive/PhotoGrid` | Built; trip photos in `public/photos/itinerary/`, listed in `lib/site.ts` (D9, D12) |
-| `ui/EmbedFrame`, other `pages/*` | Stubs |
+| `ui/EmbedFrame` | Built for the Google Form iframe on `/apply`; falls back to a link if the frame does not load. Givebutter still has no embed URL |
+| other `pages/*` | Stubs |
 | `lib/site.ts` | Navigation, contact details, and embed URLs filled in |
 
 Stubs have a doc comment describing the planned behaviour and `TODO(...)` notes (D12). Search for `TODO(` to list the remaining work.

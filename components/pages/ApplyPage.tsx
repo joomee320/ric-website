@@ -1,7 +1,7 @@
 /**
  * Apply page (/apply). Program Info from the Doc, then the application form (D9).
  * Presentational only. The form URL arrives as a prop from lib/site.ts.
- * EmbedFrame stays a link to the Google Form until the iframe timeout is built.
+ * EmbedFrame renders the Google Form. If the form does not load, it shows a link.
  */
 
 import type { SiteContent } from '@/lib/cms/schema';

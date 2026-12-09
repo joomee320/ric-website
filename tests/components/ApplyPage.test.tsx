@@ -32,6 +32,19 @@ test('Content model: ApplyPage shows eligibility, dates, and a note when the for
   expect(out).toContain('href="#application"');
 });
 
+test('Apply page: Google Form embed shows the iframe, and a page URL alone stays a link', () => {
+  const embedded = renderToStaticMarkup(
+    <ApplyPage
+      content={content}
+      form={{ embedUrl: 'https://docs.google.com/forms/d/e/example/viewform?embedded=true', pageUrl: 'https://forms.example/apply' }}
+      support={support}
+    />,
+  );
+  expect(embedded).toContain('src="https://docs.google.com/forms/d/e/example/viewform?embedded=true"');
+  expect(embedded).toContain('title="Apply Today"');
+  expect(embedded).not.toContain('has not been added yet');
+});
+
 test('ApplyPage shows the form link when a page URL is set', () => {
   const out = renderToStaticMarkup(
     <ApplyPage
