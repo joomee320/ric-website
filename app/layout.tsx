@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { CONTACT, CTA_ITEMS, NAV_ITEMS } from "@/lib/site";
+import { CONTACT, CTA_ITEMS, NAV_ITEMS, PHOTOS } from "@/lib/site";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${sourceSans.variable} ${sourceSerif.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper font-sans text-ink">
-        <SiteHeader navItems={NAV_ITEMS} ctaItems={CTA_ITEMS} />
+        <SiteHeader navItems={NAV_ITEMS} ctaItems={CTA_ITEMS} logo={PHOTOS.logo} />
         <div className="flex-1">{children}</div>
         <SiteFooter social={CONTACT.social} />
       </body>

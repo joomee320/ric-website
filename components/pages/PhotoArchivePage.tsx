@@ -1,16 +1,27 @@
 /**
- * Photo archive page (/photo-archive) — STUB (docs/decisions.md D9, D12).
+ * Photo archive page (/photo-archive).
+ * Presentational only. Photographs are files in public/ (D9, D12), passed in as props.
  *
- * Content: images in public/ (D9, D12); nothing from the Doc.
- *
- * TODO(photo-archive):
- *   - Decide the folder layout (e.g. public/photos/<year>/) and how captions and
- *     alt text are stored (a small list in code).
- *   - Grid of next/image thumbnails with alt text; lazy loading.
+ * Sections, top to bottom:
+ *   PhotoGrid   trip photographs grouped by year
+ *   CtaRow      "Be part of the next cohort"
  */
 
-import { StubNotice } from '@/components/ui/StubNotice';
+import { PhotoGrid, type PhotoGroup } from '@/components/photo-archive/PhotoGrid';
+import { CtaRow } from '@/components/home/CtaRow';
+import type { CtaItem } from '@/components/ui/ButtonLink';
 
-export function PhotoArchivePage() {
-  return <StubNotice title="Photo archive" />;
+export function PhotoArchivePage({
+  groups,
+  ctaItems,
+}: {
+  groups: readonly PhotoGroup[];
+  ctaItems: readonly CtaItem[];
+}) {
+  return (
+    <main>
+      <PhotoGrid groups={groups} />
+      <CtaRow items={ctaItems} />
+    </main>
+  );
 }

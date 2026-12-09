@@ -10,6 +10,10 @@ vi.mock('next/link', () => ({
   ),
 }));
 
+vi.mock('next/image', () => ({
+  default: ({ src, alt }: { src: string; alt: string }) => <span data-src={src}>{alt}</span>,
+}));
+
 test('Content model: AboutPage shows the story and one card per team member', () => {
   const out = renderToStaticMarkup(
     <AboutPage
@@ -21,6 +25,11 @@ test('Content model: AboutPage shows the story and one card per team member', ()
         ],
       }}
       ctaItems={[{ href: '/apply', label: 'Apply Now', variant: 'solid' }]}
+      storyImage={{ src: '/photos/about/story.jpg', alt: 'Sophy and Navin in a temple doorway' }}
+      teamPhotos={{
+        'Sophy Yem': { src: '/photos/about/sophy-yem.jpg', alt: 'Sophy Yem' },
+        'Navin Moul': { src: '/photos/about/navin-moul.jpg', alt: 'Navin Moul' },
+      }}
     />,
   );
   expect(out).toContain('Our Story');
@@ -29,4 +38,7 @@ test('Content model: AboutPage shows the story and one card per team member', ()
   expect(out).toContain('Sophy Yem');
   expect(out).toContain('Navin Moul');
   expect(out).toContain('Be part of the next cohort');
+  expect(out).toContain('data-src="/photos/about/story.jpg"');
+  expect(out).toContain('data-src="/photos/about/sophy-yem.jpg"');
+  expect(out).toContain('data-src="/photos/about/navin-moul.jpg"');
 });

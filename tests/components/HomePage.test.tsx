@@ -10,6 +10,10 @@ vi.mock('next/link', () => ({
   ),
 }));
 
+vi.mock('next/image', () => ({
+  default: ({ src, alt }: { src: string; alt: string }) => <span data-src={src}>{alt}</span>,
+}));
+
 const content = {
   hero_title: 'Rooted in Cambodia',
   hero_subtitle: 'Cultural immersion for Cambodian Americans',
@@ -23,7 +27,13 @@ const ctaItems = [
 ];
 
 test('Content model: HomePage shows the home_page fields and the call-to-action band', () => {
-  const out = renderToStaticMarkup(<HomePage content={content} ctaItems={ctaItems} />);
+  const out = renderToStaticMarkup(
+    <HomePage
+      content={content}
+      ctaItems={ctaItems}
+      heroImage={{ src: '/photos/home.jpg', alt: 'The cohort at a temple' }}
+    />,
+  );
   expect(out).toContain('Rooted in Cambodia');
   expect(out).toContain('Cultural immersion for Cambodian Americans');
   expect(out).toContain('Reconnecting young Cambodian Americans with their roots.');
@@ -32,4 +42,6 @@ test('Content model: HomePage shows the home_page fields and the call-to-action 
   expect(out).toContain('Be part of the next cohort');
   expect(out).toContain('href="/donate"');
   expect(out).toContain('href="/apply"');
+  expect(out).toContain('data-src="/photos/home.jpg"');
+  expect(out).toContain('The cohort at a temple');
 });

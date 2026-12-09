@@ -83,7 +83,10 @@ flowchart TD
   P --> CP["pages/ContactPage ✓"]
   CP --> CD["contact/ContactDetails ✓"]
   P --> DP["pages/DonatePage"] --> EF
-  P --> OP["pages/Itinerary, PhotoArchive<br/>sections planned: ItineraryList, PhotoGrid"]
+  P --> PA["pages/PhotoArchivePage ✓"]
+  PA --> PG["photo-archive/PhotoGrid ✓"]
+  PA --> CR
+  P --> OP["pages/Itinerary<br/>sections planned: ItineraryList"]
 ```
 
 **UI states.** The site is mostly static, so state is small and local (D13):
@@ -205,12 +208,13 @@ flowchart LR
 | `lib/cms/` `flatten`, `schema`, `droppedText`, `loadContent`, `google` | Built and tested |
 | `lib/cms/getContent.ts` | Built (fallback only); snapshot and cache in step 4 |
 | `lib/cms/snapshot.ts`, `app/api/publish/route.ts` (501), `apps-script/Code.gs` | Stubs (steps 4–6) |
-| `components/pages/HomePage`, `home/Hero`, `home/MissionSection`, `home/CtaRow`, `layout/SiteHeader`, `layout/NavLinks`, `layout/SiteFooter`, `ui/RichText`, `ui/ButtonLink` | Built from the hifi Home frame (colours sampled; hero photo still a placeholder) |
+| `components/pages/HomePage`, `home/Hero`, `home/MissionSection`, `home/CtaRow`, `layout/SiteHeader`, `layout/NavLinks`, `layout/SiteFooter`, `ui/RichText`, `ui/ButtonLink` | Built from the hifi Home frame; the hero uses `public/photos/home.jpg` and the header uses `public/photos/logo.png` |
 | `layout/SocialLinks` | Built; footer shows the Instagram link from `CONTACT.social` |
-| `components/pages/AboutPage`, `about/StorySection`, `about/TeamSection` | Built from the hifi About frame (photos are placeholders) |
+| `components/pages/AboutPage`, `about/StorySection`, `about/TeamSection` | Built; story and director photos are in `public/photos/about/` |
 | `components/pages/ApplyPage`, `apply/ProgramInfo` | Built; copy and the form link follow the current public site |
 | `components/pages/FaqPage`, `faq/FaqList` | Built from the current public FAQ |
 | `components/pages/ContactPage`, `contact/ContactDetails` | Built; email and Instagram from `lib/site.ts` (D10). No form |
+| `components/pages/PhotoArchivePage`, `photo-archive/PhotoGrid` | Built; trip photos in `public/photos/itinerary/`, listed in `lib/site.ts` (D9, D12) |
 | `ui/EmbedFrame`, other `pages/*` | Stubs |
 | `lib/site.ts` | Navigation, contact details, and embed URLs filled in |
 

@@ -1,7 +1,6 @@
-// /photo-archive — STUB route (docs/decisions.md D9, D12). Thin connector only:
-// TODO: pass the photo list (defined in code) as props.
 import { PhotoArchivePage } from '@/components/pages/PhotoArchivePage';
+import { CTA_ITEMS, PHOTO_ARCHIVE } from '@/lib/site';
 
 export default function Page() {
-  return <PhotoArchivePage />;
+  return <PhotoArchivePage groups={PHOTO_ARCHIVE} ctaItems={CTA_ITEMS} />;
 }
