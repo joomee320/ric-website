@@ -209,7 +209,7 @@ flowchart LR
 | `lib/cms/getContent.ts` | Built (fallback only); snapshot and cache in step 4 |
 | `lib/cms/snapshot.ts`, `app/api/publish/route.ts` (501), `apps-script/Code.gs` | Stubs (steps 4–6) |
 | `components/pages/HomePage`, `home/Hero`, `home/MissionSection`, `home/CtaRow`, `layout/SiteHeader`, `layout/NavLinks`, `layout/SiteFooter`, `ui/RichText`, `ui/ButtonLink` | Built from the hifi Home frame; the hero uses `public/photos/home.jpg` and the header uses `public/photos/logo.png` |
-| `layout/SocialLinks` | Built; footer shows the Instagram link from `CONTACT.social` |
+| `layout/SocialLinks` | Built; footer centers Instagram and email as icons from `CONTACT` |
 | `components/pages/AboutPage`, `about/StorySection`, `about/TeamSection` | Built; story and director photos are in `public/photos/about/` |
 | `components/pages/ApplyPage`, `apply/ProgramInfo` | Built; copy and the form link follow the current public site |
 | `components/pages/FaqPage`, `faq/FaqList` | Built from the current public FAQ |
