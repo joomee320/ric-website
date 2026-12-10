@@ -1,23 +1,55 @@
 /**
- * Social links in the footer (docs/decisions.md D10, D14).
- * Items come from CONTACT.social in lib/site.ts, passed as props.
- * An empty list renders nothing. URLs are still TODO in lib/site.ts.
+ * Footer contact icons (docs/decisions.md D10, D14).
+ * Instagram comes from CONTACT.social. Email is the mailto address from CONTACT.
+ * Each link is an icon with a text label for screen readers.
  */
 
-export function SocialLinks({ items }: { items: readonly { label: string; href: string }[] }) {
-  if (items.length === 0) return null;
+function InstagramIcon() {
   return (
-    <ul className="flex flex-wrap gap-3">
-      {items.map((item) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function EmailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+      <path d="M4 7.5 12 13l8-5.5" />
+    </svg>
+  );
+}
+
+const iconClass =
+  'inline-flex h-11 w-11 items-center justify-center rounded-full text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+
+export function SocialLinks({
+  email,
+  social,
+}: {
+  email: string;
+  social: readonly { label: string; href: string }[];
+}) {
+  if (!email && social.length === 0) return null;
+  return (
+    <ul className="flex items-center justify-center gap-2">
+      {social.map((item) => (
         <li key={item.href}>
-          <a
-            href={item.href}
-            className="inline-flex min-h-11 items-center rounded-full border border-white/40 px-4 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            {item.label}
+          <a href={item.href} aria-label={item.label} className={iconClass}>
+            {item.label === 'Instagram' ? <InstagramIcon /> : <span className="text-sm">{item.label}</span>}
           </a>
         </li>
       ))}
+      {email ? (
+        <li>
+          <a href={`mailto:${email}`} aria-label="Email" className={iconClass}>
+            <EmailIcon />
+          </a>
+        </li>
+      ) : null}
     </ul>
   );
 }

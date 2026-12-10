@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-paper font-sans text-ink">
         <SiteHeader navItems={NAV_ITEMS} ctaItems={CTA_ITEMS} logo={PHOTOS.logo} />
         <div className="flex-1">{children}</div>
-        <SiteFooter social={CONTACT.social} />
+        <SiteFooter email={CONTACT.email} social={CONTACT.social} />
       </body>
     </html>
   );
