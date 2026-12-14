@@ -36,7 +36,7 @@ After the CMS skeleton (steps 4–7), the remaining pages are built from their s
 | --- | --- |
 | GitHub | `joomee320/ric-website` (private). `main` = development. `production` = what Vercel serves as Production; still at `2a60692` (template page). |
 | Google Cloud | Project with the Docs API enabled and a service account (no project roles). Key values are in `.env.local` and Vercel only; the key file is not in the repo. |
-| Content Doc | Real Doc, `home_page` only, one tab, shared with the service account as Viewer. Contains bold, italic and a Shift+Enter break; no link yet. |
+| Content Doc | Real Doc, one tab, shared with the service account as Viewer. Holds all four sections (current site text, 2026-12-14); local Publish → 200 and an edit showed on the page. |
 | Vercel | Project imported. Production tracks `production`; `main` pushes are Preview. Google env vars on Preview only. Deployment Protection: default. **No Blob store yet** (created in step 4). |
 
 ## Code map
