@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@googleapis/docs": "^14.1.1",
+    "@vercel/blob": "^2.9.0",
     "archieml": "^0.5.0",
     "next": "16.4.5",
     "react": "19.3.0",
