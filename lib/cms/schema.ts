@@ -6,11 +6,18 @@
 // UI code may import the SiteContent type from this file, nothing else.
 
 import { z } from 'zod';
-import { findDroppedLines } from './droppedText';
+import { findDroppedLines, type DroppedLine } from './droppedText';
+import { lintDoc } from './docLint';
 
 const requiredText = () => z.string().trim().min(1);
+// Markdown that flatten() writes for bold, italic and links. One-line fields are
+// shown as plain text, so formatting there would appear as ** or [] on the page.
+const FORMATTING = /\*\*|\[[^\]]*\]\([^)]*\)|(^|[\s(])_[^_\s][^_]*_(?=$|[\s.,;:!?)])/;
+
 const oneLine = () =>
-  requiredText().refine((value) => !value.includes('\n'), { message: 'one_line' });
+  requiredText()
+    .refine((value) => !value.includes('\n'), { message: 'one_line' })
+    .refine((value) => !FORMATTING.test(value), { message: 'formatting' });
 
 const teamMember = z.strictObject({
   name: oneLine(),
@@ -115,7 +122,23 @@ export const MESSAGES = {
   unknownKey: (name: string, section: string, suggestion: string | null, allowed: string[]) =>
     suggestion
       ? `${name}: did you mean ${suggestion}? (${section} section)`
-      : `Unknown key "${name}" in the ${section} section. Allowed keys: ${allowed.join(', ')}.`,
+      : `The line starting with "${name}:" is read as a field name, but the ${section} section has no field called ${name}. If it is part of the text, type a backslash first: \\${name}: … Otherwise use one of: ${allowed.join(', ')}.`,
+  formattedKey: (key: string, section: string) =>
+    `The field name ${key} is bold, italic or a link (${section} section). Remove the formatting from ${key}: — only the text after the colon can be formatted.`,
+  fieldFormatting: (label: string, key: string) =>
+    `${label} can't be bold, italic or a link. Remove the formatting from the text after ${key}:`,
+  endTypo: (section: string) =>
+    `To end a field with more than one paragraph, write :end (colon first) on its own line. (${section} section)`,
+  keyOutsideList: (key: string, fence: string) =>
+    `${key} must be inside the ${fence} block: put a line ${fence} before the first item and a line [] after the last one.`,
+  nearKey: (excerpt: string, key: string) =>
+    `"${excerpt}" looks like the field ${key}, but it is not written correctly, so it was not saved. Write the field name exactly as ${key}: (underscores, no spaces, then a colon).`,
+  duplicateKey: (key: string, section: string, count: number) =>
+    `${key} appears ${count} times in the ${section} section. Keep one ${key}: line and delete the other${count > 2 ? 's' : ''}.`,
+  duplicateSection: (fence: string, count: number) =>
+    `The ${fence} line appears ${count} times. Keep one ${fence} section and move any fields from the other into it.`,
+  textBetweenSections: (excerpt: string) =>
+    `This text is between two sections, so it will not appear on the site: "${excerpt}". Move it into a field or delete it. Notes for editors can go above the first section or below the last one.`,
   droppedText: (section: string, excerpt: string) =>
     `Some text in the ${section} section was not saved: "${excerpt}". If it belongs to a field with more than one paragraph, put :end on its own line after that field's last paragraph.`,
   droppedTextMore: (count: number) =>
@@ -133,15 +156,35 @@ export const MESSAGES = {
  * @param sourceText the text that was given to archieml.load()
  */
 export function checkContent(parsed: unknown, sourceText: string): CheckResult {
+  const lint = lintDoc(sourceText);
+  const dropped = classifyDropped(findDroppedLines(sourceText, parsed), lint);
+
   const result = SiteContentSchema.safeParse(parsed);
-  const issues = result.success ? [] : schemaIssues(result.error.issues, parsed);
-  issues.push(...droppedTextIssues(sourceText, parsed));
+  const issues = result.success ? [] : schemaIssues(result.error.issues, parsed, dropped.explainedPaths);
+  issues.push(...lintIssues(lint));
+  issues.push(...dropped.messages);
 
   if (result.success && issues.length === 0) return { ok: true, content: result.data };
   return { ok: false, issues };
 }
 
-function schemaIssues(zodIssues: z.core.$ZodIssue[], input: unknown): string[] {
+function lintIssues(lint: ReturnType<typeof lintDoc>): string[] {
+  const duplicatedSections = new Set(lint.duplicateScopes.map((scope) => scope.name));
+  return [
+    ...lint.duplicateScopes.map((scope) => MESSAGES.duplicateSection(scope.fence, scope.count)),
+    ...lint.duplicateKeys
+      // A repeated section repeats its keys too; one message for the section is enough.
+      .filter((duplicate) => !duplicatedSections.has(duplicate.section))
+      .map((duplicate) => MESSAGES.duplicateKey(duplicate.key, sectionLabel(duplicate.section), duplicate.count)),
+    ...lint.textBetweenSections.map((line) => MESSAGES.textBetweenSections(excerpt(line))),
+  ];
+}
+
+function schemaIssues(
+  zodIssues: z.core.$ZodIssue[],
+  input: unknown,
+  explainedPaths: Set<string> = new Set(),
+): string[] {
   // A misspelled key shows up twice: as an unknown key and as a missing required
   // key. Report it once, as "did you mean", and drop the matching "missing".
   const explainedByTypo = new Set<string>();
@@ -160,7 +203,7 @@ function schemaIssues(zodIssues: z.core.$ZodIssue[], input: unknown): string[] {
       messages.push(...issue.keys.map((key) => unknownKeyMessage(key, issue.path)));
       continue;
     }
-    if (explainedByTypo.has(pathKey(issue.path))) continue;
+    if (explainedByTypo.has(pathKey(issue.path)) || explainedPaths.has(pathKey(issue.path))) continue;
     messages.push(fieldMessage(issue, input));
   }
   return messages;
@@ -170,12 +213,18 @@ function unknownKeyMessage(key: string, path: PropertyKey[]): string {
   const allowed = allowedKeysAt(path);
   const suggestion = closestKey(key, allowed);
   if (path.length === 0) {
-    // A field written at the top level, e.g. the {home_page} line was deleted.
+    // A field written at the top level, e.g. the {home_page} or [faq_list] line was deleted.
     const owner = allowed.find((section) => allowedKeysAt([section]).includes(key));
     if (owner) return MESSAGES.keyOutsideSection(key, owner);
+    const list = allowed.find((section) => allowedKeysAt([section, 0]).includes(key));
+    if (list) return MESSAGES.keyOutsideList(key, listFence(LISTS[list]));
     return MESSAGES.unknownSection(key, suggestion, allowed);
   }
-  return MESSAGES.unknownKey(key, sectionLabel(path[0]), suggestion, allowed);
+  const section = sectionLabel(path[0]);
+  const bare = withoutFormatting(key);
+  if (bare !== key && allowed.includes(bare)) return MESSAGES.formattedKey(bare, section);
+  if (key.toLowerCase() === 'end') return MESSAGES.endTypo(section);
+  return MESSAGES.unknownKey(key, section, suggestion, allowed);
 }
 
 function fieldMessage(issue: z.core.$ZodIssue, input: unknown): string {
@@ -209,18 +258,78 @@ function fieldMessage(issue: z.core.$ZodIssue, input: unknown): string {
     }
     if (issue.code === 'too_small') return MESSAGES.fieldEmpty(label, fieldKey);
     if (issue.code === 'custom' && issue.message === 'one_line') return MESSAGES.fieldOneLine(label, fieldKey);
+    if (issue.code === 'custom' && issue.message === 'formatting') return MESSAGES.fieldFormatting(label, fieldKey);
   }
   return MESSAGES.unexpected(pathKey(path) || '(top level)', issue.message);
 }
 
-function droppedTextIssues(sourceText: string, parsed: unknown): string[] {
-  const dropped = findDroppedLines(sourceText, parsed);
-  const messages = dropped
-    .slice(0, MAX_DROPPED_LINES_LISTED)
-    .map((line) => MESSAGES.droppedText(sectionLabel(line.section), excerpt(line.text)));
-  const rest = dropped.length - MAX_DROPPED_LINES_LISTED;
+// Turns dropped lines into messages. Lines already explained by another message
+// (a duplicate field or section) are left out; lines that look like a mistyped
+// field name or :end get a message for that mistake instead of the :end hint.
+function classifyDropped(
+  dropped: DroppedLine[],
+  lint: ReturnType<typeof lintDoc>,
+): { messages: string[]; explainedPaths: Set<string> } {
+  const duplicatedSections = new Set(lint.duplicateScopes.map((scope) => scope.name));
+  const duplicateLines = new Set(lint.duplicateKeys.flatMap((duplicate) => duplicate.droppedLines));
+  const explainedPaths = new Set<string>();
+  const specific: string[] = [];
+  const plain: DroppedLine[] = [];
+
+  for (const line of dropped) {
+    if (duplicatedSections.has(line.section) || duplicateLines.has(line.text)) continue;
+    if (/^end$/i.test(withoutFormatting(line.text))) {
+      specific.push(MESSAGES.endTypo(sectionLabel(line.section)));
+      continue;
+    }
+    const near = nearKey(line);
+    if (near) {
+      specific.push(MESSAGES.nearKey(excerpt(line.text), near.key));
+      // The field counts as written, so do not also report it as missing.
+      if (near.path) explainedPaths.add(near.path);
+      continue;
+    }
+    plain.push(line);
+  }
+
+  const messages = [
+    ...specific,
+    ...plain
+      .slice(0, MAX_DROPPED_LINES_LISTED)
+      .map((line) => MESSAGES.droppedText(sectionLabel(line.section), excerpt(line.text))),
+  ];
+  const rest = plain.length - MAX_DROPPED_LINES_LISTED;
   if (rest > 0) messages.push(MESSAGES.droppedTextMore(rest));
-  return messages;
+  return { messages, explainedPaths };
+}
+
+// "hero title: …", "hero_title …" or "Hero-Title …": a line that starts with an
+// allowed field name written slightly wrong. Only called for dropped lines.
+function nearKey(line: DroppedLine): { key: string; path: string | null } | null {
+  const scopePath = line.scopes.length > 1 ? [line.scopes[0], line.scopes.at(-1)!] : line.scopes;
+  const objectPath = allowedKeysAt(scopePath).length > 0 ? scopePath : [...scopePath, 0];
+  const allowed = allowedKeysAt(objectPath);
+  if (allowed.length === 0) return null;
+
+  const text = withoutFormatting(line.text);
+  const words = text.split(/\s+/);
+  const candidates = [
+    text.includes(':') ? text.slice(0, text.indexOf(':')) : '',
+    ...[1, 2, 3].map((count) => words.slice(0, count).join(' ')),
+  ];
+  for (const candidate of candidates) {
+    const normalised = candidate.trim().toLowerCase().replace(/[\s-]+/g, '_');
+    const key = allowed.find((name) => name === normalised);
+    if (!key) continue;
+    // Only fields directly in a section can be "missing"; list items are numbered.
+    const path = objectPath.includes(0) ? null : pathKey([...objectPath, key]);
+    return { key, path };
+  }
+  return null;
+}
+
+function withoutFormatting(text: string): string {
+  return text.replace(/^[*_]+|[*_]+$/g, '');
 }
 
 // --- helpers ---------------------------------------------------------------
@@ -291,7 +400,8 @@ function allowedKeysAt(path: PropertyKey[]): string[] {
 
 // The allowed key a typo most likely meant, or null if none is close.
 // Case-only differences (Hero_title) always match; otherwise up to 2 edits.
-function closestKey(key: string, allowed: string[]): string | null {
+function closestKey(rawKey: string, allowed: string[]): string | null {
+  const key = withoutFormatting(rawKey);
   const sameIgnoringCase = allowed.find((candidate) => candidate.toLowerCase() === key.toLowerCase());
   if (sameIgnoringCase) return sameIgnoringCase;
 

@@ -100,9 +100,9 @@ describe('Content model: home_page', () => {
     expect(result).toEqual({ ok: true, content: expected });
   });
 
-  test('editor instructions above and below the section are allowed', () => {
-    const text = `How to edit: change only the words after the colon.\n\n${VALID_DOC}\nLast edited by Sophy.\n`;
-    expect(check(text).ok).toBe(true);
+  test('editor instructions above the first section and below the last one are allowed', () => {
+    const full = `How to edit: change only the words after the colon.\n\n${complete(VALID_DOC)}\nLast edited by Sophy.\n`;
+    expect(checkContent(archieml.load(full), full).ok).toBe(true);
   });
 
   test('values are trimmed', () => {
@@ -306,5 +306,101 @@ date: March 1, 2027
 {}
 `;
     expect(issuesOf(doc)).toEqual(['nam: did you mean name? (About us section)']);
+  });
+});
+
+describe('Editor messages: common Doc mistakes get a direct explanation', () => {
+  const HOME = (fields: string) => `{home_page}\n${fields}\n{}\n`;
+  const REST = `${ONE_LINES}\nmission_statement: M`;
+
+  test('the same field twice: one duplicate message, not a dropped-text hint', () => {
+    const issues = issuesOf(HOME(`hero_title: T\n${REST}\nhero_subtitle: New subtitle`));
+    expect(issues).toEqual([MESSAGES.duplicateKey('hero_subtitle', 'Home page', 2)]);
+  });
+
+  test('the same section twice: one message for the section', () => {
+    const issues = issuesOf(`${VALID_DOC}\n{home_page}\nhero_title: Again\n{}\n`);
+    expect(issues).toEqual([MESSAGES.duplicateSection('{home_page}', 2)]);
+  });
+
+  test('a bold or italic field name says to remove the formatting', () => {
+    expect(issuesOf(HOME(`**hero_title:** T\n${REST}`))).toEqual([
+      MESSAGES.formattedKey('hero_title', 'Home page'),
+    ]);
+    expect(issuesOf(HOME(`**hero_title: T**\n${REST}`))).toEqual([
+      MESSAGES.formattedKey('hero_title', 'Home page'),
+    ]);
+    expect(issuesOf(HOME(`_hero_title_: T\n${REST}`))).toEqual([
+      MESSAGES.formattedKey('hero_title', 'Home page'),
+    ]);
+  });
+
+  test('bold, italic or a link in a one-line field is rejected (it would show as ** on the page)', () => {
+    expect(issuesOf(HOME(`hero_title: **Rooted** in Cambodia\n${REST}`))).toEqual([
+      MESSAGES.fieldFormatting('Home page title', 'hero_title'),
+    ]);
+    expect(issuesOf(HOME(`hero_title: _Rooted_\n${REST}`))).toEqual([
+      MESSAGES.fieldFormatting('Home page title', 'hero_title'),
+    ]);
+    const faq = `${complete(VALID_DOC).replace('question: Do I need a visa?', 'question: Do I need a [visa](https://example.org)?')}`;
+    const result = checkContent(archieml.load(faq), faq);
+    expect(result.ok ? [] : result.issues).toEqual([MESSAGES.fieldFormatting('FAQ 1 question', 'question')]);
+  });
+
+  test('plain underscores in a one-line field are fine; rich text fields keep formatting', () => {
+    expect(check(HOME(`hero_title: Rooted_in_Cambodia 2027\n${REST}`)).ok).toBe(true);
+    expect(check(VALID_DOC).ok).toBe(true); // mission_statement has bold, italic and a link
+  });
+
+  test('"Note:" inside text explains the backslash escape (Editor rule 3)', () => {
+    const message = MESSAGES.unknownKey('Note', 'FAQ', null, ['question', 'answer']);
+    expect(message).toContain('type a backslash first: \\Note:');
+    expect(message).toContain('question, answer');
+  });
+
+  test('a field name with a space or without the colon is named, not reported as missing', () => {
+    expect(issuesOf(HOME(`hero title: Rooted\n${REST}`))).toEqual([
+      MESSAGES.nearKey('hero title: Rooted', 'hero_title'),
+    ]);
+    expect(issuesOf(HOME(`hero_title Rooted\n${REST}`))).toEqual([
+      MESSAGES.nearKey('hero_title Rooted', 'hero_title'),
+    ]);
+  });
+
+  test('a mistyped field name inside a list item is named too', () => {
+    const text = complete(VALID_DOC).replace('answer: Yes.', 'answer Yes.');
+    const result = checkContent(archieml.load(text), text);
+    expect(result.ok ? [] : result.issues).toContain(MESSAGES.nearKey('answer Yes.', 'answer'));
+  });
+
+  test('"end:" or "end" instead of ":end" explains how to write :end', () => {
+    const withEndKey = `{home_page}\nhero_title: T\n${ONE_LINES}\nmission_statement: First.\nend:\n{}\n`;
+    expect(issuesOf(withEndKey)).toEqual([MESSAGES.endTypo('Home page')]);
+    const withEndWord = `{home_page}\nhero_title: T\n${ONE_LINES}\nmission_statement: First.\n\nSecond.\nend\n{}\n`;
+    expect(issuesOf(withEndWord)).toEqual([
+      MESSAGES.endTypo('Home page'),
+      MESSAGES.droppedText('Home page', 'Second.'),
+    ]);
+  });
+
+  test('list fields without their [faq_list] line say which block they belong in', () => {
+    const text = complete(VALID_DOC).replace('[faq_list]\n', '');
+    const result = checkContent(archieml.load(text), text);
+    expect(result.ok ? [] : result.issues).toEqual([
+      MESSAGES.listMissing('FAQ', '[faq_list]'),
+      MESSAGES.keyOutsideList('question', '[faq_list]'),
+      MESSAGES.keyOutsideList('answer', '[faq_list]'),
+    ]);
+  });
+
+  test('text between two sections is reported, since it never reaches the page', () => {
+    const text = complete(`${VALID_DOC}\nSome note to self\n`);
+    const result = checkContent(archieml.load(text), text);
+    expect(result.ok ? [] : result.issues).toEqual([MESSAGES.textBetweenSections('Some note to self')]);
+  });
+
+  test('a repeated key inside a list item starts a new item, not a duplicate message', () => {
+    const text = complete(VALID_DOC).replace('answer: Yes.', 'answer: Yes.\nquestion: Second?\nanswer: Also yes.');
+    expect(checkContent(archieml.load(text), text).ok).toBe(true);
   });
 });

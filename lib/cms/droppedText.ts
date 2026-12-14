@@ -10,6 +10,8 @@ export interface DroppedLine {
   section: string;
   /** The line as it appears in the Doc text, trimmed. */
   text: string;
+  /** Open scopes at that line, outermost first, e.g. ["about_us", "team"]. */
+  scopes: string[];
 }
 
 // These patterns mirror the ones in archieml 0.5 (node_modules/archieml/archieml.js),
@@ -53,7 +55,7 @@ export function findDroppedLines(sourceText: string, parsed: unknown): DroppedLi
 
     const candidate = valueTextOf(rawLine);
     if (!candidate) continue;
-    if (!kept.has(candidate)) dropped.push({ section: scopes[0], text: rawLine.trim() });
+    if (!kept.has(candidate)) dropped.push({ section: scopes[0], text: rawLine.trim(), scopes: [...scopes] });
   }
   return dropped;
 }
