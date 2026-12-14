@@ -22,7 +22,7 @@ The order changed on 2026-11-18: Google access was moved before the snapshot/cac
 | — | Architecture overview (`docs/architecture.md`), site map and remaining decisions (D9–D12), documented stubs for every planned module | Done | `98834e8` |
 | — | Architecture reorganised around MVC and the two interfaces; rendering model (D13); components in role folders, Home split into sections (D14) | Done | this commit |
 | 4 | Snapshot in Vercel Blob (per environment, D3) + cached `getContent()` with the `cms` tag | Done: private store, `cms/<env>/content.json`, read failure → fallback cached `minutes` | this commit |
-| 5 | `POST /api/publish` (secret, 200/401/422/502/500, `revalidateTag('cms', { expire: 0 })`) | Not started | — |
+| 5 | `POST /api/publish` (secret, 200/401/422/502/500, `revalidateTag('cms', { expire: 0 })`) | Done: route tests; local 401 and GET 405 checked | this commit |
 | 6 | Apps Script menu and popups (`apps-script/Code.gs`, D4); Deployment Protection bypass | Not started | — |
 | 7 | Run the five "Done" checks on a Preview deployment | Not started | — |
 
