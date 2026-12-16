@@ -188,3 +188,20 @@ The steps are plain GET forms and CSS-styled radio buttons. `AmountPicker` (a cl
 
 **Header:** the thank-you frame shows a header with only the logo. The page uses the site's normal header, because the header is in the root layout and changing that means moving every route into a route group.
 
+
+## D19. Apply: custom three-step form that submits to the Google Form (2026-12-16)
+
+**Decision:** The embedded Google Form on `/apply` is replaced by our own form at `/apply/form`, styled from the hifi Apply frames (Contact, Eligibility, Questions, Thank you). `/apply` keeps Program Info, and its "Apply Today" button links to `/apply/form`. A server action sends the answers to the Form's `formResponse` URL, so the Google Form and its response Sheet stay the place where applications arrive.
+
+**Steps (every Form question must appear, because Google rejects a submission missing a required field):**
+1. Contact: first name, last name, email, phone, address.
+2. Eligibility: date of birth, "Have you ever been to Cambodia?", social handles (optional), and the design's three checks (Cambodian American, 21–26 for the whole program, can attend the full program dates). **The three checks are not in the Google Form: they are checked on the page and never sent to Google.**
+3. Questions: the 10 long-answer questions, "How did you hear about us?" and optional feedback, as collapsible rows.
+
+**Copy of responses:** the Form's setting "Send responders a copy" stays on *Always*; the page has no checkbox. The email field and the Thank-you screen say the copy comes from Google, can take a few minutes, and to check spam or promotions, or email rootedincambodia@gmail.com.
+
+**Code:** field list and `entry.` ids in `lib/site.ts` (no secrets: the ids are public in the Form's page). One new client component for the step wizard (a fourth client component beyond D13; the collapsible rows use `<details>`). The server action validates required fields and length, ignores a hidden honeypot field, and shows an error with a link to the original Google Form (`EMBEDS.applicationForm.pageUrl`) if the submit fails. `EmbedFrame` is no longer used on `/apply`; the error message is a plain link to the Google Form.
+
+**Known limits:** Google returns no readable success or failure to a custom POST, so a redirect to the Form's confirmation page counts as success and a silently rejected answer cannot be detected. Changing a question in the Google Form can change its id, and the list in `lib/site.ts` must be updated by hand. The Form must not require Google sign-in (email collection "Responder input", no "Limit to 1 response"). A test submission is needed before launch.
+
+**Replaces:** the Google Form embed on `/apply` in D9.
