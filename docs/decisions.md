@@ -77,10 +77,10 @@ Decisions made after `docs/spec.md` was written, excluding field changes (those 
 | `/` | Home: hero title, mission | Doc `home_page` |
 | `/about` | Story and team | Doc `about_us`; team photos in code |
 | `/itinerary` | Day-by-day itinerary | Doc `itinerary` |
-| `/photo-archive` | Photo gallery | Images in code (`public/`), not in the Doc |
+| `/community` | Cohorts and partners (was `/photo-archive`, D16) | Code (`lib/site.ts`), not in the Doc |
 | `/faq` | Questions and answers | Doc `faq_list` |
 | `/contact` | Contact details | Code (D10) |
-| `/donate` | Givebutter donation widget | Embed, hardcoded |
+| `/donate` | Donate flow: choose amount, details, thank you (prototype, D18) | Code (`lib/site.ts`); no Doc fields |
 | `/apply` | Program Info (eligibility, important dates), then the Google Form | Doc `program_info` + embed |
 
 Program Info has no menu item in the design, so it is shown at the top of `/apply`, where applicants need it. Donate and Apply each get their own page with the embed; if an embed fails to load, the page shows a plain link to the Givebutter / Google Forms page (`docs/spec.md` → Error handling).
@@ -115,7 +115,7 @@ Program Info has no menu item in the design, so it is shown at the top of `/appl
 
 ## D13. Rendering: server-rendered pages, client code only where needed (2026-11-19)
 
-**Decision:** Pages are React Server Components, pre-rendered and cached (Cache Components). The site is a set of separate pages linked with Next.js `<Link>`, not a single-page app with its own client-side state. Only two pieces run code in the browser (`'use client'`):
+**Decision:** Pages are React Server Components, pre-rendered and cached (Cache Components). The site is a set of separate pages linked with Next.js `<Link>`, not a single-page app with its own client-side state. Only these pieces run code in the browser (`'use client'`; `AmountPicker` was added by D18):
 
 - `EmbedFrame`: the load timeout that swaps a failed Givebutter / Google Forms embed for a plain link.
 - `NavLinks`: the current-page highlight and the mobile menu toggle.
@@ -136,3 +136,55 @@ Program Info has no menu item in the design, so it is shown at the top of `/appl
 Only the Home page is split into sections now, because it is the only page with a Figma frame. Other pages get their section components when their designs exist; until then they are listed as "planned" in `docs/architecture.md`.
 
 **Why:** A Figma frame maps to one file, so design and code can be compared side by side. Shared pieces live in one place. The import boundary (CLAUDE.md, lint rule) applies to all of `components/`.
+
+## D15. Itinerary: edited from the Doc, with a different shape from the draft (2026-12-16)
+
+**Decision:**
+- The `itinerary` section replaces the draft `day` / `title` / `details` list. Fields are in `docs/content-model.md` → `itinerary`: `intro`, `intro_note`, `stops[]` (`city`, `days`, `description`) and `activities[]` (`title`, `description`, `past_examples`).
+- `past_examples` is one item per line of plain text. The page adds the bullets. The Docs bullet button is not supported, so `flatten()` is unchanged.
+- The map, the activity photos and the "Ready to apply?" band are fixed in code (`lib/site.ts`, `components/itinerary/`). Activity photos match the Doc items by position.
+- Learn More opens a side panel (photo, description, every past item with its description and sub-items; X, a click outside or Escape closes it). It is a native HTML popover (`popover` and `popovertarget` attributes), not client JavaScript (D13). While it is open, page scrolling is locked with one CSS rule in `app/globals.css`. In `past_examples`, `Name - description` sets the description and a `+ ` line is a sub-item; a colon cannot be used because ArchieML would read it as a field.
+- This answers the spec's open question "Itinerary shape". `docs/spec.md` is not edited.
+
+**Why:** The hifi frame shows numbered stops with a map and three activity cards. What changes between years is the stops, days and activity lists, so those are Doc fields. Plain lines avoid changing tested `flatten()` code.
+
+**Consequence:** `itinerary` is required. Publishing from the real Doc fails with "The itinerary section is missing" until a person adds it (template in `docs/content-model.md`). The saved Doc fixture needs re-fetching after that.
+
+## D16. Community page replaces the photo archive (2026-12-16)
+
+**Decision:**
+- `/community` replaces `/photo-archive`, and the nav item is "Community". The photo archive page, its components and its trip-photo list (`PHOTO_ARCHIVE`) are removed. The old trip photos stay in `public/photos/itinerary/` and are not used.
+- The page shows an intro, "Meet our cohorts" (one grid per year; each card has a photo, name and state), "Our partners" (photo, organisation, location, bio) and the "Be part of the next cohort" band.
+- The data is in `lib/site.ts` → `COMMUNITY`, not in the Doc. No schema change, so Publish is not affected. Names, states and partner bios are real. Participants have no quotes. Photos are in `public/photos/community/participants/` and `partners/`.
+
+**Why:** Names, photos and bios change once a year and need a person to supply photos anyway (D12). Keeping them in code avoids another required Doc section. If editors should change them from the Doc, add a `community` section later (needs a new decision).
+
+**Consequence:** The old `/photo-archive` URL no longer exists (no redirect).
+
+## D17. Itinerary page shows photos of what past cohorts did (2026-12-16)
+
+**Decision:** Under the activity cards, the Itinerary page has a "Moments from past trips" grid: the ten trip photos in `public/photos/itinerary/` (2026 first, then 2025), each with a short caption (Royal Palace, Tuk tuk, Market meal, …). The list is `ITINERARY_ASSETS.gallery` in `lib/site.ts`, not a Doc field, so there is no schema change.
+
+**Why:** These photos were the old photo archive (D16). They show real examples of what participants did, which supports the "What you'll do" cards. Photos are managed in code (D12).
+
+**How to change:** Add a file to `public/photos/itinerary/` and a line to `gallery` in `lib/site.ts`.
+
+## D18. Donate is a three-step prototype, not a working payment (2026-12-16)
+
+**Decision:** `/donate` is built from the hifi Donate frames as three routes, with CSS-styled forms and one small client component (`AmountPicker`, below):
+- `/donate`: photo, raised total and progress bar, "Where your donation goes", and a "Make a donation" form (One time / Monthly, six amount buttons, other amount, Continue to payment).
+- `/donate/details`: "Your information", "Payment method" and a Summary with a Donate button. The amount and frequency come from the URL (`lib/donate.ts`; invalid values are ignored).
+- `/donate/thank-you`: the thank-you message in English and Khmer, and Back to home.
+
+The steps are plain GET forms and CSS-styled radio buttons. `AmountPicker` (a client component, a third one added to the two in D13) lets the amount buttons and the "Other amount" field switch each other off: typing an amount outlines the field in green and unselects the presets, and clicking a preset clears the field. Without JavaScript the $50 preset stays selected. The name, email and card fields have no `name` attribute, so nothing typed is sent anywhere, and the payment buttons do nothing. The Summary shows a dash for Name and Email because updating them live needs browser code.
+
+**This is a prototype. It takes no payment and sends no receipt, yet the pages say "powered by Givebutter" and "A receipt has been sent".** It must not go to the production site as it is. Before launch, replace it with the real Givebutter flow (the `EMBEDS.givebutter` link in `lib/site.ts`), or link the Donate button straight to it.
+
+**Placeholders:** the raised total ($23,495), the goal ($100,000) and the payment methods are examples in `lib/site.ts` → `DONATE` and `app/donate/details/page.tsx`. The real totals need a decision (typed by hand, or read from Givebutter).
+
+**Why:** The design is being worked out before the Givebutter set-up exists. A prototype lets the design be reviewed and the pieces split into components now.
+
+**Replaces:** the plan in D9/D12 to embed the Givebutter widget with `EmbedFrame`. `EmbedFrame` stays for `/apply`.
+
+**Header:** the thank-you frame shows a header with only the logo. The page uses the site's normal header, because the header is in the root layout and changing that means moving every route into a route group.
+

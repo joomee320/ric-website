@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import archieml from 'archieml';
 import { checkContent, MESSAGES, type SiteContent } from '../../lib/cms/schema';
 
-const SECTIONS = ['home_page', 'about_us', 'program_info', 'faq_list'];
+const SECTIONS = ['home_page', 'about_us', 'program_info', 'faq_list', 'itinerary'];
 
 // About, program info, and FAQ, appended so a home-only example still satisfies the schema.
 const OTHER_SECTIONS = `{about_us}
@@ -30,6 +30,35 @@ answer: Yes.
 []
 `;
 
+// Itinerary, appended by complete() when a test Doc does not have it.
+const ITINERARY_SECTION = `{itinerary}
+intro: Intro.
+:end
+intro_note: Note.
+[.stops]
+city: Siem Reap
+days: Days 1 - 4
+description: Stop.
+:end
+[]
+[.activities]
+title: Possible NGO visits
+description: Activity.
+:end
+past_examples: One
+Two
+:end
+[]
+{}
+`;
+
+const itineraryContent = {
+  intro: 'Intro.',
+  intro_note: 'Note.',
+  stops: [{ city: 'Siem Reap', days: 'Days 1 - 4', description: 'Stop.' }],
+  activities: [{ title: 'Possible NGO visits', description: 'Activity.', past_examples: 'One\nTwo' }],
+};
+
 const aboutContent = {
   story_text: 'Story.',
   team: [{ name: 'Sophy Yem', role: 'Program Director', bio: 'Bio.' }],
@@ -51,6 +80,7 @@ function complete(text: string): string {
   if (!full.includes('[faq_list]') && !full.includes('{faq_list}')) {
     full += OTHER_SECTIONS.slice(OTHER_SECTIONS.indexOf('[faq_list]'));
   }
+  if (!full.includes('{itinerary}')) full += ITINERARY_SECTION;
   return full;
 }
 
@@ -96,6 +126,7 @@ describe('Content model: home_page', () => {
       about_us: aboutContent,
       program_info: programContent,
       faq_list: [{ question: 'Do I need a visa?', answer: 'Yes.' }],
+      itinerary: itineraryContent,
     };
     expect(result).toEqual({ ok: true, content: expected });
   });
@@ -175,9 +206,9 @@ describe('Done #2 / spec Error handling: unknown keys', () => {
     ]);
   });
 
-  test('a section outside current scope (itinerary) is rejected', () => {
-    expect(issuesOf(`${VALID_DOC}\n[itinerary]\nday: Day 1\n[]\n`)).toEqual([
-      MESSAGES.unknownSection('itinerary', null, SECTIONS),
+  test('a section outside current scope (donate) is rejected', () => {
+    expect(issuesOf(`${VALID_DOC}\n{donate}\ngoal: 100\n{}\n`)).toEqual([
+      MESSAGES.unknownSection('donate', null, SECTIONS),
     ]);
   });
 
@@ -402,5 +433,31 @@ describe('Editor messages: common Doc mistakes get a direct explanation', () => 
   test('a repeated key inside a list item starts a new item, not a duplicate message', () => {
     const text = complete(VALID_DOC).replace('answer: Yes.', 'answer: Yes.\nquestion: Second?\nanswer: Also yes.');
     expect(checkContent(archieml.load(text), text).ok).toBe(true);
+  });
+});
+
+describe('Content model: itinerary (D15)', () => {
+  test('valid Doc keeps past_examples as one item per line', () => {
+    const result = check(VALID_DOC);
+    expect(result.ok && result.content.itinerary.activities[0].past_examples).toBe('One\nTwo');
+  });
+
+  test('a Doc without the itinerary section says the section is missing', () => {
+    const full = complete(VALID_DOC).replace(ITINERARY_SECTION, '');
+    const result = checkContent(archieml.load(full), full);
+    expect(result).toEqual({ ok: false, issues: [MESSAGES.sectionMissing('itinerary')] });
+  });
+
+  test('a misspelled stop key gets a "did you mean" hint', () => {
+    const full = complete(VALID_DOC).replace('city: Siem Reap', 'cty: Siem Reap');
+    const result = checkContent(archieml.load(full), full);
+    expect(result.ok).toBe(false);
+    expect(!result.ok && result.issues.some((issue) => issue.includes('did you mean city'))).toBe(true);
+  });
+
+  test('past_examples without :end reports the dropped line', () => {
+    const full = complete(VALID_DOC).replace('Two\n:end\n[]\n{}', 'Two\n[]\n{}');
+    const result = checkContent(archieml.load(full), full);
+    expect(result.ok).toBe(false);
   });
 });

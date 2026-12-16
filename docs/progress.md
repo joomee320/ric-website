@@ -1,6 +1,6 @@
 # RiC Website — Progress
 
-Where the CMS skeleton stands, so work can resume without re-reading the history. Last updated 2026-11-19.
+Where the CMS skeleton stands, so work can resume without re-reading the history. Last updated 2026-12-16.
 
 Goal and "Done" criteria: `CLAUDE.md` → Current goal. Architecture: `docs/spec.md`. Fields: `docs/content-model.md`. Decisions after the spec: `docs/decisions.md`.
 
@@ -26,7 +26,7 @@ The order changed on 2026-11-18: Google access was moved before the snapshot/cac
 | 6 | Apps Script menu and popups (`apps-script/Code.gs`, D4); Deployment Protection bypass | Code done with tests (`x-vercel-protection-bypass`, Script Property `VERCEL_BYPASS_SECRET`); install in the Doc pending | this commit |
 | 7 | Run the five "Done" checks on a Preview deployment | Not started | — |
 
-Tests: 99 (97 pass, 2 todo; the 2 todo are known `flatten()` limits for overlapping styles).
+Tests: 159 (157 pass, 2 todo; the 2 todo are known `flatten()` limits for overlapping styles).
 
 After the CMS skeleton (steps 4–7), the remaining pages are built from their stubs (D9, D12) and the Figma design is applied (D11). Search the code for `TODO(` to list the planned work.
 
@@ -57,7 +57,7 @@ The spec's code layout table (`docs/spec.md` → Architecture and data flow) plu
 | `scripts/fetch-doc-fixture.mjs` | Re-fetch the real Doc into the fixture (not in the spec table) |
 | `eslint.config.mjs` | Lint rule: `components/` may only `import type` from `lib/cms/schema` |
 | `lib/site.ts` | Navigation, contact details and embed URLs kept in code (D9, D10) |
-| Stubs (D12) | `lib/cms/snapshot.ts`, `app/api/publish/route.ts` (501), `apps-script/Code.gs`, routes `/about` `/itinerary` `/photo-archive` `/faq` `/contact` `/donate` `/apply` with their `components/pages/*`; `components/layout/*` (`SiteHeader`, `NavLinks`, `SiteFooter`, `SocialLinks`); `home/CtaRow`; `ui/ButtonLink`, `ui/EmbedFrame`, `ui/StubNotice` |
+| Stubs (D12) | `lib/cms/snapshot.ts`, `app/api/publish/route.ts` (501), `apps-script/Code.gs`, routes `/about` `/faq` `/contact` `/apply` with their `components/pages/*`; `components/layout/*` (`SiteHeader`, `NavLinks`, `SiteFooter`, `SocialLinks`); `home/CtaRow`; `ui/ButtonLink`, `ui/EmbedFrame`, `ui/StubNotice` |
 
 Full overview with a component diagram: `docs/architecture.md`.
 
@@ -71,6 +71,9 @@ Review `tests/fixtures/real-doc.json` before committing it: it contains the Doc'
 
 ## Follow-ups
 
+- **Donate (D18):** a three-step prototype at `/donate`, `/donate/details`, `/donate/thank-you`. It takes no payment and must not go to production as it is; the real Givebutter flow still has to replace it. Placeholder totals are in `lib/site.ts` → `DONATE`.
+- **Community (D16):** page built at `/community` (replaces `/photo-archive`) in `lib/site.ts` → `COMMUNITY`. Names, states and partner bios are real. Participants have no quotes.
+- **Itinerary (D15):** page, schema (`itinerary` is required), fallback and tests are done. A person must add the `{itinerary}` section to the real Doc (template in `docs/content-model.md`) or Publish fails with "The itinerary section is missing". Photos to add in `public/photos/itinerary/`: `map-cambodia.png`, `activity-ngo-visits.jpg`, `activity-cultural.jpg`, `activity-wellness.jpg`.
 - **Preview page check:** open the latest Preview deployment (Vercel → Deployments) and confirm the title, "Mission" heading and fallback text show. Previews need a Vercel login, so this is checked by a person.
 - **Links and smart quotes in real JSON:** not yet in the real Doc. Add a link (and an apostrophe such as "Cambodia's") to the Doc, re-fetch the fixture, and extend `tests/cms/realDoc.test.ts`.
 - **Doc sections still missing from the real Doc:** `hero_subtitle`, `mission_headline`, `about_us`, `program_info`, and `faq_list` are in the schema. The content Doc does not have them yet, so the saved fixture fails validation until someone pastes the template in `docs/content-model.md` and the fixture is re-fetched. The pages render from `content.fallback.json`.

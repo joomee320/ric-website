@@ -10,7 +10,7 @@ export const NAV_ITEMS = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About Us' },
   { href: '/itinerary', label: 'Itinerary' },
-  { href: '/photo-archive', label: 'Photo archive' },
+  { href: '/community', label: 'Community' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
 ] as const;
@@ -42,71 +42,103 @@ export const PHOTOS = {
 } as const;
 
 /**
- * Trip photographs for /photo-archive (D9, D12). Newest year first.
- * Captions are the short labels under each picture. Alt text describes the photo.
+ * People and organisations shown on /community (docs/decisions.md D16).
+ * Photos are files in public/photos/community/. Newest cohort first.
  */
-export const PHOTO_ARCHIVE = [
-  {
-    year: '2026',
-    photos: [
-      {
-        src: '/photos/itinerary/2026-royal-palace.jpg',
-        alt: 'The 2026 cohort standing in front of the Royal Palace',
-        caption: 'Royal Palace',
-      },
-      {
-        src: '/photos/itinerary/2026-markets.jpg',
-        alt: 'A produce stall at a market',
-        caption: 'Markets',
-      },
-      {
-        src: '/photos/itinerary/2026-tuk-tuk.jpg',
-        alt: 'Participants riding in a tuk tuk',
-        caption: 'Tuk tuk',
-      },
-      {
-        src: '/photos/itinerary/2026-khmer-cooking-class.jpg',
-        alt: 'Participants in a Khmer cooking class',
-        caption: 'Khmer cooking class',
-      },
-    ],
-  },
-  {
-    year: '2025',
-    photos: [
-      {
-        src: '/photos/itinerary/2025-group.jpg',
-        alt: 'The 2025 cohort standing together under a pavilion',
-        caption: 'Cohort',
-      },
-      {
-        src: '/photos/itinerary/2025-mehda.jpg',
-        alt: 'A drumming session with Mehda',
-        caption: 'Mehda',
-      },
-      {
-        src: '/photos/itinerary/2025-tuol-tom-puong.jpg',
-        alt: 'Buying fruit at the Tuol Tompoung market',
-        caption: 'Tuol Tompoung',
-      },
-      {
-        src: '/photos/itinerary/2025-artisans-angkor.jpg',
-        alt: 'A silk workshop at Artisans Angkor',
-        caption: 'Artisans Angkor',
-      },
-      {
-        src: '/photos/itinerary/2025-guided-tours.jpg',
-        alt: 'A guide leading a visit to a temple',
-        caption: 'Guided tour',
-      },
-      {
-        src: '/photos/itinerary/2025-food-in-market.jpg',
-        alt: 'A meal together at a market',
-        caption: 'Market meal',
-      },
-    ],
-  },
-] as const;
+const participant = (file: string, name: string, hometown: string) => ({
+  name,
+  hometown,
+  src: `/photos/community/participants/${file}`,
+  alt: `Portrait of ${name}`,
+});
+
+export const COMMUNITY = {
+  intro:
+    'Meet the participants who have traveled with Rooted in Cambodia, and the partners in the US and Cambodia who make this program possible.',
+  cohorts: [
+    {
+      year: '2026',
+      participants: [
+        participant('2026-brandon.jpg', 'Brandon (Kosal)', 'Maryland'),
+        participant('2026-cameron.jpg', 'Cameron', 'Texas'),
+        participant('2026-christine.jpg', 'Christine', 'Massachusetts'),
+        participant('2026-keang.jpg', 'Keang', 'California'),
+        participant('2026-leeda.jpg', 'Leeda', 'California'),
+        participant('2026-sara.jpg', 'Sara', 'Minnesota'),
+      ],
+    },
+    {
+      year: '2025',
+      participants: [
+        participant('2025-kaia.jpg', 'Kaia', 'California'),
+        participant('2025-kosal.jpg', 'Kosal', 'Massachusetts'),
+        participant('2025-sandra.jpg', 'Sandra', 'Massachusetts'),
+        participant('2025-vesna.jpg', 'Vesna', 'California'),
+      ],
+    },
+  ],
+  partners: [
+    {
+      name: 'Harpswell Foundation',
+      location: 'Phnom Penh, Cambodia',
+      bio: 'The Harpswell Foundation advances a new generation of women leaders in Southeast Asia through education, critical-thinking training, and a lifelong support network. In Phnom Penh, Harpswell operates two residential leadership centers providing safe housing and mentorship for exceptional young women attending university.',
+      src: '/photos/community/partners/harpswell.jpg',
+      alt: 'Harpswell Foundation',
+    },
+    {
+      name: 'Digital Divide Data (DDD)',
+      location: 'Phnom Penh, Cambodia',
+      bio: 'Founded in Phnom Penh in 2001, Digital Divide Data is a pioneering impact-sourcing social enterprise that provides sustainable tech training, living-wage employment, and higher-education scholarships to underserved youth. Through its work-study model, DDD has helped thousands of young Cambodians build long-term careers in the global digital economy.',
+      src: '/photos/community/partners/digital-divide-data.jpg',
+      alt: 'Digital Divide Data (DDD)',
+    },
+  ],
+} as const;
+
+/**
+ * Itinerary page images and map (docs/decisions.md D15, D17). Not Doc fields.
+ * Activity photos match the Doc's activities by position: the first activity
+ * uses the first photo.
+ * Map pins match the Doc's stops by position; x and y are percentages of the map image.
+ */
+export const ITINERARY_ASSETS = {
+  map: { src: '/photos/itinerary/map-cambodia.png', alt: 'Map of Cambodia showing the trip stops' },
+  mapPins: [
+    { x: 39, y: 37 },
+    { x: 65, y: 68 },
+  ],
+  // Photos from past trips, shown under the activity cards. Newest first.
+  gallery: [
+    { src: '/photos/itinerary/2026-royal-palace.jpg', alt: 'The 2026 cohort standing in front of the Royal Palace', caption: 'Royal Palace' },
+    { src: '/photos/itinerary/2026-markets.jpg', alt: 'A produce stall at a market', caption: 'Markets' },
+    { src: '/photos/itinerary/2026-tuk-tuk.jpg', alt: 'Participants riding in a tuk tuk', caption: 'Tuk tuk' },
+    { src: '/photos/itinerary/2026-khmer-cooking-class.jpg', alt: 'Participants in a Khmer cooking class', caption: 'Khmer cooking class' },
+    { src: '/photos/itinerary/2025-group.jpg', alt: 'The 2025 cohort standing together under a pavilion', caption: 'Cohort' },
+    { src: '/photos/itinerary/2025-mehda.jpg', alt: 'A drumming session with Mehda', caption: 'Mehda' },
+    { src: '/photos/itinerary/2025-tuol-tom-puong.jpg', alt: 'Buying fruit at the Tuol Tompoung market', caption: 'Tuol Tompoung' },
+    { src: '/photos/itinerary/2025-artisans-angkor.jpg', alt: 'A silk workshop at Artisans Angkor', caption: 'Artisans Angkor' },
+    { src: '/photos/itinerary/2025-guided-tours.jpg', alt: 'A guide leading a visit to a temple', caption: 'Guided tour' },
+    { src: '/photos/itinerary/2025-food-in-market.jpg', alt: 'A meal together at a market', caption: 'Market meal' },
+  ],
+  activities: [
+    { src: '/photos/itinerary/activity-ngo-visits.jpg', alt: 'Participants meeting with a local organization' },
+    { src: '/photos/itinerary/activity-cultural.jpg', alt: 'Temple towers at Angkor' },
+    { src: '/photos/itinerary/activity-wellness.jpg', alt: 'A monk blessing ceremony' },
+  ],
+} as const;
+
+/**
+ * Donate flow settings (docs/decisions.md D18). PLACEHOLDER values: the raised
+ * total, goal and amounts are examples until the real ones are decided.
+ */
+export const DONATE = {
+  raised: 23495,
+  goal: 100000,
+  amounts: [1000, 500, 250, 100, 50, 25],
+  defaultAmount: 50,
+  image: { src: '/photos/donate.jpg', alt: 'Participants of Rooted in Cambodia' },
+  whereItGoes: "Your gift covers participants' lodging, airfare, and wellness activities during the program in Cambodia.",
+} as const;
 
 /** Call-to-action buttons shown next to the navigation. */
 export const CTA_ITEMS = [
