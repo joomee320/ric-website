@@ -48,7 +48,7 @@ export function DonationForm({
       >
         Continue to payment
       </button>
-      <p className="mt-4 text-sm text-muted">Secure, tax-deductible donation powered by Givebutter.</p>
+      <p className="mt-4 text-sm text-muted">Secure, tax-deductible donation powered by Zeffy.</p>
     </form>
   );
 }

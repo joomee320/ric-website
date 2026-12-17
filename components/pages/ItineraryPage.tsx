@@ -18,7 +18,6 @@ import { StopsSection } from '@/components/itinerary/StopsSection';
 import { RichText } from '@/components/ui/RichText';
 
 type Assets = {
-  map: { src: string; alt: string };
   mapPins: readonly { x: number; y: number }[];
   gallery: readonly GalleryPhoto[];
   activities: readonly { src: string; alt: string }[];
@@ -35,7 +34,7 @@ export function ItineraryPage({ content, assets }: { content: SiteContent['itine
             <RichText markdown={content.intro} />
           </div>
           <p className="mt-2 max-w-2xl text-base italic text-muted">{content.intro_note}</p>
-          <StopsSection stops={content.stops} map={assets.map} pins={assets.mapPins} />
+          <StopsSection stops={content.stops} pins={assets.mapPins} />
           <h2 className="mt-16 font-serif text-3xl tracking-tight text-ink">What you&rsquo;ll do</h2>
           <ActivitiesSection activities={content.activities} assets={assets.activities} />
           <h2 className="mt-16 font-serif text-3xl tracking-tight text-ink">Moments from past trips</h2>

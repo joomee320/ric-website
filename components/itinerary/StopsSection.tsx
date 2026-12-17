@@ -1,11 +1,11 @@
 /**
  * Itinerary stops (Figma: hifi Itinerary → map and stop cards).
  * Presentational only. Data: itinerary.stops (city, days, description).
- * The map image and pin positions are fixed in code (lib/site.ts → ITINERARY_ASSETS);
+ * The map is a drawn SVG (CambodiaMap); pin positions are fixed in code (lib/site.ts → ITINERARY_ASSETS);
  * pins match stops by position, so a stop without a pin is still listed as a card.
  */
 
-import Image from 'next/image';
+import { CambodiaMap } from '@/components/itinerary/CambodiaMap';
 import { RichText } from '@/components/ui/RichText';
 import type { SiteContent } from '@/lib/cms/schema';
 
@@ -13,17 +13,15 @@ type Pin = { x: number; y: number };
 
 export function StopsSection({
   stops,
-  map,
   pins,
 }: {
   stops: SiteContent['itinerary']['stops'];
-  map: { src: string; alt: string };
   pins: readonly Pin[];
 }) {
   return (
     <div className="mt-10 grid gap-6 md:grid-cols-[3fr_2fr]">
-      <div className="relative min-h-72 overflow-hidden rounded-lg bg-band md:min-h-96">
-        <Image src={map.src} alt={map.alt} fill className="object-contain" sizes="(min-width: 768px) 60vw, 100vw" />
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-band">
+        <CambodiaMap />
         {stops.map((stop, index) => {
           const pin = pins[index];
           if (!pin) return null;

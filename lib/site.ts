@@ -96,16 +96,17 @@ export const COMMUNITY = {
 } as const;
 
 /**
- * Itinerary page images and map (docs/decisions.md D15, D17). Not Doc fields.
+ * Itinerary page images and pin positions (docs/decisions.md D15, D17). Not Doc fields.
  * Activity photos match the Doc's activities by position: the first activity
  * uses the first photo.
  * Map pins match the Doc's stops by position; x and y are percentages of the map image.
  */
 export const ITINERARY_ASSETS = {
-  map: { src: '/photos/itinerary/map-cambodia.png', alt: 'Map of Cambodia showing the trip stops' },
+  // Pins sit on the drawn map in components/itinerary/CambodiaMap.tsx:
+  // first Siem Reap, then Phnom Penh. Move them here if the drawing changes.
   mapPins: [
-    { x: 39, y: 37 },
-    { x: 65, y: 68 },
+    { x: 32, y: 34 },
+    { x: 49, y: 72 },
   ],
   // Photos from past trips, shown under the activity cards. Newest first.
   gallery: [

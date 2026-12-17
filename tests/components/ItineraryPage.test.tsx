@@ -23,7 +23,6 @@ const content = {
   ],
 };
 const assets = {
-  map: { src: '/photos/itinerary/map-cambodia.png', alt: 'Map' },
   mapPins: [
     { x: 40, y: 40 },
     { x: 60, y: 60 },
@@ -47,6 +46,14 @@ test('Itinerary page: shows the intro, every stop and the activity names (D15)',
   expect(out).toContain('<li>Harpswell Foundation</li>');
   expect(out).toContain('<li>Tiny Toones</li>');
   expect(out).toContain('Ready to apply?');
+});
+
+test('Itinerary page: draws a Cambodia map and pins the first two stops on it (D15)', () => {
+  const out = renderToStaticMarkup(<ItineraryPage content={content} assets={assets} />);
+  expect(out).toContain('Map of Cambodia');
+  expect(out).toContain('left:40%');
+  expect(out).toContain('left:60%');
+  expect(out.match(/rounded bg-white px-2 py-0\.5/g)).toHaveLength(2);
 });
 
 test('Itinerary page: Learn More opens a side panel with the descriptions and sub-items (D15)', () => {
