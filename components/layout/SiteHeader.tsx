@@ -3,7 +3,7 @@
  *
  * Composition:
  *   logo (link to /)
- *   NavLinks      Home, About Us, Itinerary, Photo archive, FAQ, Contact
+ *   NavLinks      Home, About Us, Itinerary, Community, FAQ, Contact
  *   ButtonLink×2  Donate (soft), Apply Now (solid)
  * Presentational only: items arrive as props from app/layout.tsx.
  * Program Info stays off the nav (D9); it is shown on /apply.

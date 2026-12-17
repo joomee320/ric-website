@@ -22,3 +22,9 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
 }
+
+/* Lock page scrolling while a side panel (popover) is open, e.g. the itinerary's
+   Learn More panel (docs/decisions.md D15). Pure CSS, no client JavaScript. */
+html:has(:popover-open) {
+  overflow: hidden;
+}
