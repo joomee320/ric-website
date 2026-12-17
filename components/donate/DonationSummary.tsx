@@ -40,7 +40,7 @@ export function DonationSummary({ donation }: { donation: Donation }) {
       >
         Donate {amount}
       </button>
-      <p className="mt-4 text-sm text-muted">Payments are processed securely by Givebutter.</p>
+      <p className="mt-4 text-sm text-muted">Payments are processed securely by Zeffy.</p>
     </div>
   );
 }
