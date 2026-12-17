@@ -2,13 +2,13 @@
 
 /**
  * Third-party embed with a plain-link fallback (docs/spec.md → Error handling).
- * Used by /apply (Google Form). /donate will use it once Givebutter has an embed URL.
+ * Not used now: /apply/form is our own form (D19) and /donate is a prototype (D18).
+ * Kept for a possible Givebutter embed later.
  *
  * Renders an iframe when embedUrl is set. If that frame has not loaded after
  * the timeout, the iframe is replaced by a link to pageUrl (D13: this is a
  * client component so it can time the load).
- * Givebutter's widget script is still not implemented; an empty embedUrl
- * shows the pageUrl link only.
+ * An empty embedUrl shows the pageUrl link only.
  */
 
 import { useEffect, useState } from 'react';

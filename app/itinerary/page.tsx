@@ -1,7 +1,8 @@
-// /itinerary — STUB route (docs/decisions.md D9, D12). Thin connector only:
-// TODO: call getContent() and pass content.itinerary once the section exists.
 import { ItineraryPage } from '@/components/pages/ItineraryPage';
+import { getContent } from '@/lib/cms/getContent';
+import { ITINERARY_ASSETS } from '@/lib/site';
 
-export default function Page() {
-  return <ItineraryPage />;
+export default async function Page() {
+  const content = await getContent();
+  return <ItineraryPage content={content.itinerary} assets={ITINERARY_ASSETS} />;
 }

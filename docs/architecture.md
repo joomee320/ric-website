@@ -48,10 +48,10 @@ Most of the engineering so far went into the editing interface. It has to be saf
 | `/` | Hero title and subtitle, mission headline and statement | Doc `home_page` |
 | `/about` | Story, team | Doc `about_us`; photos in code |
 | `/itinerary` | Day-by-day plan | Doc `itinerary` |
-| `/photo-archive` | Photo gallery | Images in code |
+| `/community` | Cohorts and partners (D16) | `lib/site.ts` → `COMMUNITY`; photos in code |
 | `/faq` | Questions and answers | Doc `faq_list` |
 | `/contact` | Email, social links | `lib/site.ts` (D10) |
-| `/donate` | Givebutter widget | Embed |
+| `/donate` | Donate flow (3 steps, prototype, D18) | Code (`lib/site.ts`) |
 | `/apply` | **Program Info** (eligibility, important dates), then the Google Form | Doc `program_info` + embed |
 
 **Component tree (D14).** Folders by role. Built parts are marked ✓; the rest exist as documented stubs; "planned" parts get files when their Figma frames exist.
@@ -82,9 +82,9 @@ flowchart TD
   FQ --> RT
   P --> CP["pages/ContactPage ✓"]
   CP --> CD["contact/ContactDetails ✓"]
-  P --> DP["pages/DonatePage"] --> EF
-  P --> PA["pages/PhotoArchivePage ✓"]
-  PA --> PG["photo-archive/PhotoGrid ✓"]
+  P --> DP["pages/DonatePage, DonateDetailsPage, DonateThankYouPage ✓<br/>donate/* (D18 prototype)"]
+  P --> PA["pages/CommunityPage ✓"]
+  PA --> PG["community/CohortsSection, PartnersSection ✓"]
   PA --> CR
   P --> OP["pages/Itinerary<br/>sections planned: ItineraryList"]
 ```
@@ -214,7 +214,7 @@ flowchart LR
 | `components/pages/ApplyPage`, `apply/ProgramInfo` | Built; copy and the form link follow the current public site |
 | `components/pages/FaqPage`, `faq/FaqList` | Built from the current public FAQ |
 | `components/pages/ContactPage`, `contact/ContactDetails` | Built; email and Instagram from `lib/site.ts` (D10). No form |
-| `components/pages/PhotoArchivePage`, `photo-archive/PhotoGrid` | Built; trip photos in `public/photos/itinerary/`, listed in `lib/site.ts` (D9, D12) |
+| `components/pages/CommunityPage`, `community/CohortsSection`, `community/PartnersSection` | Built; photos in `public/photos/community/`, data in `lib/site.ts` (D16) |
 | `ui/EmbedFrame` | Built for the Google Form iframe on `/apply`; falls back to a link if the frame does not load. Givebutter still has no embed URL |
 | other `pages/*` | Stubs |
 | `lib/site.ts` | Navigation, contact details, and embed URLs filled in |

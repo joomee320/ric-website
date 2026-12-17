@@ -154,5 +154,38 @@
       "question": "How will you ensure our safety given the current conflict between Cambodia and Thailand?",
       "answer": "Program Directors are constantly monitoring the conflict and in communication with partners on the ground to assess. If we feel unsafe while we are there, we will adjust the trip accordingly and will follow US Embassy guidance."
     }
-  ]
+  ],
+  "itinerary": {
+    "intro": "A 10-day journey from Siem Reap to Phnom Penh blending cultural immersion, local community partnerships, and guided reflection.",
+    "intro_note": "Exact schedules vary each year based on partner availability.",
+    "stops": [
+      {
+        "city": "Siem Reap",
+        "days": "Days 1 - 4",
+        "description": "Begin the program surrounded by Cambodia's ancient heritage and thriving arts scene. Explore the Angkor temple complex, take part in Khmer language lessons and orientation, and connect with local artists, drummers, and performers."
+      },
+      {
+        "city": "Phnom Penh",
+        "days": "Days 5 - 10",
+        "description": "Travel south to the capital for a week of history, dialogue, and contemporary Cambodian life. Meet with grassroots NGOs and social enterprises, visit key historical sites alongside guided healing spaces, learn to cook Khmer cuisine, and close the trip with a traditional monk blessing."
+      }
+    ],
+    "activities": [
+      {
+        "title": "Possible NGO visits",
+        "description": "Meet local leaders and organizations driving social impact across Cambodia—from youth empowerment and education to human rights and the arts.",
+        "past_examples": "Harpswell Foundation - Leadership development and higher-education support for young Cambodian women.\nCambodian Living Arts (CLA) - Nonprofit revitalizing traditional and contemporary Khmer performing arts.\nRainbow Community Kampuchea (RoCK) - Grassroots organization advocating for LGBTQI+ rights and visibility.\nTiny Toones - Youth center using hip-hop, breakdancing, and education to support under-resourced youth.\nCambodian Youth Network (CYN) - Youth-led advocacy focused on environmental justice and human rights.\nDigital Divide Data (DDD) - Social enterprise creating tech and digital career pathways for Cambodian youth."
+      },
+      {
+        "title": "Possible Cultural activities",
+        "description": "Experience Cambodia's living heritage through hands-on workshops, performances, and shared meals with local community members.",
+        "past_examples": "Angkor Temple Complex - Guided tours of Angkor Wat, Bayon, Ta Prohm, and Banteay Srei (with optional sunrise and sunset excursions).\nPhare, The Cambodian Circus - Live contemporary theater, music, and acrobatics by Cambodian artists.\nMeDtha Drumming Circle - Interactive drum workshop with Cambodia's first all-female traditional drum ensemble.\nKhmer Cooking Class - Hands-on culinary workshop and lunch at La Table Khmère.\nArtisans Angkor & Local Markets - Traditional silk, stone, and woodcraft tours, plus exploring Tuol Tom Poung (Russian Market).\nHistorical & Cultural Landmarks\n+ Royal Palace\n+ National Museum\n+ Sosoro Museum\n+ Tuol Sleng Genocide Museum\n+ Choeung Ek\nCommunity Dinners - Shared meals with Cambodian artists, organizers, and host families."
+      },
+      {
+        "title": "Possible Wellness events",
+        "description": "Because exploring heritage and history can be deeply emotional, intentional care and reflection are woven throughout the itinerary and supported by Co-Directors.",
+        "past_examples": "Healing Workshop - Guided reflection and mental well-being session led by local therapists following visits to historical sites.\nDaily Group Debriefs - Facilitated cohort check-ins to unpack experiences and build community together.\nTraditional Monk Blessing - A grounding closing ceremony and blessing with a local monk at the end of the program.\nRest & Free Time - Built-in downtime throughout the week to recharge, journal, or explore at your own pace."
+      }
+    ]
+  }
 }

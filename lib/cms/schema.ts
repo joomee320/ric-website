@@ -35,6 +35,18 @@ const faqItem = z.strictObject({
   answer: requiredText(),
 });
 
+const itineraryStop = z.strictObject({
+  city: oneLine(),
+  days: oneLine(),
+  description: requiredText(),
+});
+
+const itineraryActivity = z.strictObject({
+  title: oneLine(),
+  description: requiredText(),
+  past_examples: requiredText(), // one item per line, plain text (D15)
+});
+
 export const SiteContentSchema = z.strictObject({
   home_page: z.strictObject({
     hero_title: oneLine(),
@@ -51,6 +63,12 @@ export const SiteContentSchema = z.strictObject({
     important_dates: z.array(importantDate).min(1),
   }),
   faq_list: z.array(faqItem).min(1),
+  itinerary: z.strictObject({
+    intro: requiredText(),
+    intro_note: oneLine(),
+    stops: z.array(itineraryStop).min(1),
+    activities: z.array(itineraryActivity).min(1),
+  }),
 });
 
 export type SiteContent = z.infer<typeof SiteContentSchema>;
@@ -70,6 +88,7 @@ const SECTION_LABELS: Record<string, string> = {
   about_us: 'About us',
   program_info: 'Program info',
   faq_list: 'FAQ',
+  itinerary: 'Itinerary',
 };
 
 const FIELD_LABELS: Record<string, string> = {
@@ -79,6 +98,8 @@ const FIELD_LABELS: Record<string, string> = {
   'home_page.mission_statement': 'Home page mission statement',
   'about_us.story_text': 'About us story',
   'program_info.eligibility': 'Program info eligibility',
+  'itinerary.intro': 'Itinerary intro',
+  'itinerary.intro_note': 'Itinerary intro note',
 };
 
 // Repeating blocks. The key is the path up to the array.
@@ -86,6 +107,8 @@ const LISTS: Record<string, { item: string; block: string; topLevel?: boolean }>
   'about_us.team': { item: 'Team member', block: 'team' },
   'program_info.important_dates': { item: 'Important date', block: 'important_dates' },
   faq_list: { item: 'FAQ', block: 'faq_list', topLevel: true },
+  'itinerary.stops': { item: 'Itinerary stop', block: 'stops' },
+  'itinerary.activities': { item: 'Itinerary activity', block: 'activities' },
 };
 
 /** Max dropped lines listed one by one; the rest are summarised in one message. */

@@ -1,27 +1,31 @@
 /**
- * Itinerary page (/itinerary) — STUB (docs/decisions.md D9, D12).
+ * Itinerary page (/itinerary), docs/decisions.md D15.
+ * Presentational only. Doc content and the fixed images arrive as props.
  *
- * Content: Doc section `itinerary` (day, title, details per item).
- *
- * TODO(itinerary):
- *   - The item shape is an open question (docs/spec.md → Open questions,
- *     "Itinerary shape"); decide it, then update docs/content-model.md and the schema.
- *   - Props: content: SiteContent['itinerary'] (import type only).
- *   - details via RichText.
+ * Sections, top to bottom (Figma: hifi Itinerary):
+ *   intro               "Sample itinerary", itinerary.intro, itinerary.intro_note
+ *   StopsSection        map and one card per stop
+ *   ActivitiesSection   "What you'll do", one card per activity
+ *   GallerySection      "Moments from past trips", photos with captions (D17)
+ *   ApplyBand           "Ready to apply?"
  */
 
-import { StubNotice } from '@/components/ui/StubNotice';
+import type { SiteContent } from '@/lib/cms/schema';
+import { ActivitiesSection } from '@/components/itinerary/ActivitiesSection';
+import { ApplyBand } from '@/components/itinerary/ApplyBand';
+import { GallerySection, type GalleryPhoto } from '@/components/itinerary/GallerySection';
+import { StopsSection } from '@/components/itinerary/StopsSection';
+import { RichText } from '@/components/ui/RichText';
 
-<<<<<<< Updated upstream
-export function ItineraryPage() {
-  return <StubNotice title="Itinerary" />;
-=======
 type Assets = {
+  map: { src: string; alt: string };
   mapPins: readonly { x: number; y: number }[];
   gallery: readonly GalleryPhoto[];
   activities: readonly { src: string; alt: string }[];
 };
 
+export function ItineraryPage() {
+  return <StubNotice title="Itinerary" />;
 export function ItineraryPage({ content, assets }: { content: SiteContent['itinerary']; assets: Assets }) {
   return (
     <main>
@@ -43,5 +47,4 @@ export function ItineraryPage({ content, assets }: { content: SiteContent['itine
       <ApplyBand />
     </main>
   );
->>>>>>> Stashed changes
 }
