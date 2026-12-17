@@ -11,6 +11,7 @@
  * The action and the field list arrive as props from the page.
  */
 
+import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
 import { validateApplication, LIMITS, type ApplyState, type Errors, type Values } from '@/lib/apply';
 import type { ApplicationField } from '@/lib/site';
@@ -190,136 +191,143 @@ export function ApplicationWizard({ action, fields, eligibility, support }: Prop
   }
 
   return (
-    <section className="bg-white">
-      <div className="mx-auto max-w-2xl px-5 py-10 md:py-14">
-        <form
-          ref={formRef}
-          action={formAction}
-          onSubmit={onSubmit}
-          onChange={onChange}
-          noValidate
-          className="rounded-2xl border border-line bg-white p-6 md:p-8"
-        >
-          <StepIndicator current={step} />
-          <h1 ref={headingRef} tabIndex={-1} className="mt-8 font-serif text-3xl tracking-tight text-ink outline-none">
-            {intro.title}
-          </h1>
-          <p className="mt-1 text-sm text-muted">{intro.text}</p>
-
-          {state.status === 'error' ? (
-            <div role="alert" className="mt-5 rounded-md border border-red-700 bg-red-50 p-3 text-sm text-red-800">
-              <p>{state.message}</p>
-              {serverFieldNames.length > 0 ? <p className="mt-1">Check: {serverFieldNames.join(', ')}.</p> : null}
-              <p className="mt-1">
-                You can also{' '}
-                <a href={support.formUrl} className="underline">
-                  apply directly on Google Forms
-                </a>
-                .
-              </p>
-            </div>
-          ) : null}
-
-          {/* Step 1 */}
-          <div hidden={step !== 1} className="mt-6 space-y-5">
-            <div className="grid gap-5 sm:grid-cols-2">
-              {renderField(fields.find((f) => f.key === 'firstName')!)}
-              {renderField(fields.find((f) => f.key === 'lastName')!)}
-            </div>
-            {stepFields(1)
-              .filter((f) => f.key !== 'firstName' && f.key !== 'lastName')
-              .map(renderField)}
-          </div>
-
-          {/* Step 2 */}
-          <div hidden={step !== 2} className="mt-6 space-y-6">
-            {eligibility.map((e) => (
-              <fieldset key={e.key}>
-                <legend className="text-sm font-medium text-ink">{e.label}</legend>
-                <div className="mt-2 flex gap-6">
-                  {(['yes', 'no'] as const).map((v) => (
-                    <label key={v} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-                      <input type="radio" name={e.key} value={v} defaultChecked={saved[e.key] === v} className="size-4 accent-olive" />
-                      {v === 'yes' ? 'Yes' : 'No'}
-                    </label>
-                  ))}
-                </div>
-                {e.hint ? <p className="text-sm text-muted">{e.hint}</p> : null}
-                {errors[e.key] && errors[e.key] !== 'not-eligible' ? <ErrorText id={`${e.key}-error`} error={errors[e.key]} /> : null}
-              </fieldset>
-            ))}
-            {notEligible ? (
-              <p role="alert" className="rounded-md border border-red-700 bg-red-50 p-3 text-sm text-red-800">
-                Based on your answers you may not be eligible for this program. Please check the eligibility details on the
-                Apply page, or email us at{' '}
-                <a href={`mailto:${support.email}`} className="underline">
-                  {support.email}
-                </a>{' '}
-                if you have questions.
-              </p>
-            ) : null}
-            {stepFields(2).map(renderField)}
-          </div>
-
-          {/* Step 3 */}
-          <div hidden={step !== 3} className="mt-6 space-y-3">
-            {stepFields(3).map((f) =>
-              f.kind === 'long' ? (
-                <details
-                  key={f.key}
-                  open={forcedOpen.includes(f.key) ? true : undefined}
-                  className="group rounded-md border border-line bg-white open:shadow-sm"
-                >
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
-                    <span>
-                      {f.title}
-                      {f.required ? <span className="text-red-700"> *</span> : <span className="font-normal text-muted"> (optional)</span>}
-                    </span>
-                    <svg viewBox="0 0 24 24" className="size-4 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                      <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </summary>
-                  <div className="border-t border-line p-4">{renderField(f)}</div>
-                </details>
-              ) : (
-                <div key={f.key} className="pt-2">
-                  {renderField(f)}
-                </div>
-              ),
-            )}
-            <p className="text-sm text-muted" aria-live="polite">
-              {answered} of {required3} required long answers completed.
-            </p>
-          </div>
-
-          {/* Honeypot: hidden from people, filled in by bots (D19). */}
-          <div aria-hidden="true" className="absolute -left-[9999px]">
-            <label>
-              Website
-              <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-            </label>
-          </div>
-
-          <div className="mt-8 flex items-center justify-end gap-3">
-            {step > 1 ? (
-              <button key="back" type="button" onClick={() => setStep((step - 1) as 1 | 2)} className={`${BUTTON} border border-line bg-white text-ink hover:bg-band`}>
-                Back
-              </button>
-            ) : null}
-            {/* Each button has its own key. Without it React reuses one element and flips its
-                type to "submit" during the click that moves to step 3, which submits the form. */}
-            {step < 3 ? (
-              <button key="next" type="button" onClick={next} className={`${BUTTON} bg-olive text-white hover:bg-olive/90`}>
-                Next →
-              </button>
-            ) : (
-              <button key="submit" type="submit" disabled={pending} className={`${BUTTON} bg-olive text-white hover:bg-olive/90`}>
-                {pending ? 'Sending…' : 'Submit Application'}
-              </button>
-            )}
-          </div>
-        </form>
+    <>
+      <div className="mx-auto max-w-6xl px-5 pt-6 md:px-8">
+        <Link href="/apply" className="text-sm text-muted underline-offset-4 hover:underline">
+          ← Back to site
+        </Link>
       </div>
-    </section>
+      <section className="bg-white">
+        <div className="mx-auto max-w-2xl px-5 py-10 md:py-14">
+          <form
+            ref={formRef}
+            action={formAction}
+            onSubmit={onSubmit}
+            onChange={onChange}
+            noValidate
+            className="rounded-2xl border border-line bg-white p-6 md:p-8"
+          >
+            <StepIndicator current={step} />
+            <h1 ref={headingRef} tabIndex={-1} className="mt-8 font-serif text-3xl tracking-tight text-ink outline-none">
+              {intro.title}
+            </h1>
+            <p className="mt-1 text-sm text-muted">{intro.text}</p>
+
+            {state.status === 'error' ? (
+              <div role="alert" className="mt-5 rounded-md border border-red-700 bg-red-50 p-3 text-sm text-red-800">
+                <p>{state.message}</p>
+                {serverFieldNames.length > 0 ? <p className="mt-1">Check: {serverFieldNames.join(', ')}.</p> : null}
+                <p className="mt-1">
+                  You can also{' '}
+                  <a href={support.formUrl} className="underline">
+                    apply directly on Google Forms
+                  </a>
+                  .
+                </p>
+              </div>
+            ) : null}
+
+            {/* Step 1 */}
+            <div hidden={step !== 1} className="mt-6 space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                {renderField(fields.find((f) => f.key === 'firstName')!)}
+                {renderField(fields.find((f) => f.key === 'lastName')!)}
+              </div>
+              {stepFields(1)
+                .filter((f) => f.key !== 'firstName' && f.key !== 'lastName')
+                .map(renderField)}
+            </div>
+
+            {/* Step 2 */}
+            <div hidden={step !== 2} className="mt-6 space-y-6">
+              {eligibility.map((e) => (
+                <fieldset key={e.key}>
+                  <legend className="text-sm font-medium text-ink">{e.label}</legend>
+                  <div className="mt-2 flex gap-6">
+                    {(['yes', 'no'] as const).map((v) => (
+                      <label key={v} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+                        <input type="radio" name={e.key} value={v} defaultChecked={saved[e.key] === v} className="size-4 accent-olive" />
+                        {v === 'yes' ? 'Yes' : 'No'}
+                      </label>
+                    ))}
+                  </div>
+                  {e.hint ? <p className="text-sm text-muted">{e.hint}</p> : null}
+                  {errors[e.key] && errors[e.key] !== 'not-eligible' ? <ErrorText id={`${e.key}-error`} error={errors[e.key]} /> : null}
+                </fieldset>
+              ))}
+              {notEligible ? (
+                <p role="alert" className="rounded-md border border-red-700 bg-red-50 p-3 text-sm text-red-800">
+                  Based on your answers you may not be eligible for this program. Please check the eligibility details on the
+                  Apply page, or email us at{' '}
+                  <a href={`mailto:${support.email}`} className="underline">
+                    {support.email}
+                  </a>{' '}
+                  if you have questions.
+                </p>
+              ) : null}
+              {stepFields(2).map(renderField)}
+            </div>
+
+            {/* Step 3 */}
+            <div hidden={step !== 3} className="mt-6 space-y-3">
+              {stepFields(3).map((f) =>
+                f.kind === 'long' ? (
+                  <details
+                    key={f.key}
+                    open={forcedOpen.includes(f.key) ? true : undefined}
+                    className="group rounded-md border border-line bg-white open:shadow-sm"
+                  >
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+                      <span>
+                        {f.title}
+                        {f.required ? <span className="text-red-700"> *</span> : <span className="font-normal text-muted"> (optional)</span>}
+                      </span>
+                      <svg viewBox="0 0 24 24" className="size-4 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </summary>
+                    <div className="border-t border-line p-4">{renderField(f)}</div>
+                  </details>
+                ) : (
+                  <div key={f.key} className="pt-2">
+                    {renderField(f)}
+                  </div>
+                ),
+              )}
+              <p className="text-sm text-muted" aria-live="polite">
+                {answered} of {required3} required long answers completed.
+              </p>
+            </div>
+
+            {/* Honeypot: hidden from people, filled in by bots (D19). */}
+            <div aria-hidden="true" className="absolute -left-[9999px]">
+              <label>
+                Website
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+
+            <div className="mt-8 flex items-center justify-end gap-3">
+              {step > 1 ? (
+                <button key="back" type="button" onClick={() => setStep((step - 1) as 1 | 2)} className={`${BUTTON} border border-line bg-white text-ink hover:bg-band`}>
+                  Back
+                </button>
+              ) : null}
+              {/* Each button has its own key. Without it React reuses one element and flips its
+                  type to "submit" during the click that moves to step 3, which submits the form. */}
+              {step < 3 ? (
+                <button key="next" type="button" onClick={next} className={`${BUTTON} bg-olive text-white hover:bg-olive/90`}>
+                  Next →
+                </button>
+              ) : (
+                <button key="submit" type="submit" disabled={pending} className={`${BUTTON} bg-olive text-white hover:bg-olive/90`}>
+                  {pending ? 'Sending…' : 'Submit Application'}
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+      </section>
+    </>
   );
 }

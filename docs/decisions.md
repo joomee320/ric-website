@@ -205,3 +205,13 @@ The steps are plain GET forms and CSS-styled radio buttons. `AmountPicker` (a cl
 **Known limits:** Google returns no readable success or failure to a custom POST, so a redirect to the Form's confirmation page counts as success and a silently rejected answer cannot be detected. Changing a question in the Google Form can change its id, and the list in `lib/site.ts` must be updated by hand. The Form must not require Google sign-in (email collection "Responder input", no "Limit to 1 response"). A test submission is needed before launch.
 
 **Replaces:** the Google Form embed on `/apply` in D9.
+
+## D20. Donations use Zeffy, as a link, not an embed (2026-12-17)
+
+**Decision:** Donations go through Zeffy, not Givebutter. Zeffy is not embedded: the site links out to the Zeffy page. The donate pages say "powered by Zeffy" and "processed securely by Zeffy".
+
+**Why:** The Program Directors chose Zeffy.
+
+**Still to do:** the Zeffy page URL does not exist yet. Until it does, `EMBEDS.givebutter` in `lib/site.ts` (and the `/apply` support link that uses it) still points at the old Givebutter page. When the URL is known, rename it to `EMBEDS.zeffy` and update `app/apply/page.tsx` and `tests/components/ApplyPage.test.tsx`.
+
+**Replaces:** every mention of Givebutter in D9, D12 and D18, and in `docs/spec.md` and `docs/architecture.md`. Those files are not rewritten; this entry wins. The rest of D18 (the donate pages are a prototype that takes no payment) still applies, with Zeffy in place of Givebutter.
