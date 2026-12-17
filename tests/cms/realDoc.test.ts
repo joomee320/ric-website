@@ -58,6 +58,7 @@ describe('Real Doc fixture: loadContent()', () => {
         MESSAGES.sectionMissing('about_us'),
         MESSAGES.sectionMissing('program_info'),
         MESSAGES.listMissing('FAQ', '[faq_list]'),
+        MESSAGES.sectionMissing('itinerary'),
       ],
     });
   });

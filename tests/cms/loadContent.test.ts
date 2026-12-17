@@ -34,6 +34,25 @@ const otherSections = () => [
   line('question: Do I need a visa?'),
   line('answer: Yes.'),
   line('[]'),
+  line('{itinerary}'),
+  line('intro: Intro.'),
+  line(':end'),
+  line('intro_note: Note.'),
+  line('[.stops]'),
+  line('city: Siem Reap'),
+  line('days: Days 1 - 4'),
+  line('description: Stop.'),
+  line(':end'),
+  line('[]'),
+  line('[.activities]'),
+  line('title: Possible NGO visits'),
+  line('description: Activity.'),
+  line(':end'),
+  line('past_examples: One'),
+  line('Two'),
+  line(':end'),
+  line('[]'),
+  line('{}'),
 ];
 
 const otherContent = {
@@ -46,6 +65,12 @@ const otherContent = {
     important_dates: [{ label: 'Application deadline', date: 'March 1, 2027' }],
   },
   faq_list: [{ question: 'Do I need a visa?', answer: 'Yes.' }],
+  itinerary: {
+    intro: 'Intro.',
+    intro_note: 'Note.',
+    stops: [{ city: 'Siem Reap', days: 'Days 1 - 4', description: 'Stop.' }],
+    activities: [{ title: 'Possible NGO visits', description: 'Activity.', past_examples: 'One\nTwo' }],
+  },
 };
 
 const validDoc = () =>

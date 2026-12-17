@@ -6,7 +6,7 @@ Format rules (ArchieML, `:end`, strict schema) are in `docs/spec.md` → Content
 
 ## Current Doc (in scope)
 
-`home_page`, `about_us`, `program_info` and `faq_list` are in the Doc and the schema. The schema is strict, so any other top-level section in the Doc is an "unknown key" error until it is added here.
+`home_page`, `about_us`, `program_info`, `faq_list` and `itinerary` are in the schema. `itinerary` is new (D15); a person must add it to the real Doc (see the changelog). The schema is strict, so any other top-level section in the Doc is an "unknown key" error until it is added here.
 
 ### `home_page`
 
@@ -41,6 +41,22 @@ A top-level list, not a `{section}`. Each new `question:` line starts the next i
 | --- | --- | --- | --- |
 | `faq_list[].question` | text, one line | Yes | The question |
 | `faq_list[].answer` | rich text. Use `:end` when the answer has more than one paragraph | Yes | The answer under that question |
+
+### `itinerary`
+
+Shown on `/itinerary` (`docs/decisions.md` D15). Headings ("Sample itinerary", "What you'll do", "Past visits have included:"), the map, the photos, the Learn More buttons and the "Ready to apply?" band are fixed in code.
+
+| Path | Type | Required | Shown on the page as |
+| --- | --- | --- | --- |
+| `itinerary.intro` | rich text, must end with `:end` | Yes | Paragraph under the page heading |
+| `itinerary.intro_note` | text, one line | Yes | Italic line under the paragraph |
+| `itinerary.stops[]` | `city` (one line), `days` (one line, e.g. `Days 1 - 4`), `description` (rich text) | At least 1 | One card per stop, numbered in order; the first two also get a pin on the map |
+| `itinerary.activities[]` | `title` (one line), `description` (rich text), `past_examples` (plain text, one item per line, must end with `:end`) | At least 1 | One card per activity group. Photos are matched by position (first item = first photo), not by title |
+
+`past_examples`: type one item per line (press Enter between items). Do not use the Docs bullet button; the page adds the bullets itself.
+- `Name - description`: the card lists the name; Learn More expands it to the name and description. Use a space, a hyphen and a space. Do not use a colon, because ArchieML reads `Name: text` as a new field.
+- `+ sub-item`: a line starting with `+ ` and a space is a sub-item of the line above it, shown only when expanded.
+- A line with no ` - ` is just a name. A card where no item has a description or sub-item has no Learn More button.
 
 ### Content Doc setup
 
@@ -85,6 +101,26 @@ date: March 1, 2027
 []
 {}
 
+{itinerary}
+intro: A 10-day journey from Siem Reap to Phnom Penh.
+:end
+intro_note: Exact schedules vary each year.
+[.stops]
+city: Siem Reap
+days: Days 1 - 4
+description: What happens in this stop.
+:end
+[]
+[.activities]
+title: Possible NGO visits
+description: What this kind of activity is.
+:end
+past_examples: Harpswell Foundation - Leadership development for young women.
+Cambodian Living Arts (CLA) - Revitalizing Khmer performing arts.
+:end
+[]
+{}
+
 [faq_list]
 question: Do I need a visa?
 answer: Yes. Apply before the trip.
@@ -104,24 +140,6 @@ These are managed in code, not in the Doc:
 - Contact: the "Still have Questions?" heading. The email address and Instagram link are in `lib/site.ts`.
 - The Subscribe form is out of scope (see `docs/decisions.md`).
 
-## Not yet defined (out of current scope)
-
-Draft fields carried over from the original spec. They are not in the schema and must not be added to the Doc yet. Each needs confirmation before it moves into "Current Doc" (see `docs/spec.md` → Open questions).
-
-| Path | Type | Required | Status |
-| --- | --- | --- | --- |
-| `itinerary[]` | `day`, `title`, `details` | At least 1 | Draft |
-
-Draft Doc syntax for these sections (from the original spec):
-
-```
-[itinerary]
-day: Day 1
-title: Arrival in Phnom Penh
-details: ...
-[]
-```
-
 ## Changelog
 
 | Date | Change | Reason |
@@ -134,3 +152,5 @@ details: ...
 | 2026-12-02 | Moved `about_us` and `program_info` into the current Doc, using the draft field shapes. | The About page and the Program Info block on `/apply` are being built from the hifi frames. |
 | 2026-12-02 | No field changes. Fallback copy and fixed headings for home, about, and apply now follow the public site (rootedincambodia.weebly.com). | The pages were showing shortened or Figma-only sentences. |
 | 2026-12-03 | Moved `faq_list` into the current Doc: `question` (one line) and `answer` (rich text), at least one item. | The FAQ page is being built. Contact stays in `lib/site.ts` (D10) and is not a Doc section. |
+| 2026-12-16 | Added the `itinerary` section (`intro`, `intro_note`, `stops[]`, `activities[]`). Replaced the draft `day` / `title` / `details` shape. | The hifi Itinerary frame has an intro, numbered stops with a map, and three activity cards. D15. The real Doc still needs the section added by hand. |
+| 2026-12-16 | No schema change. `past_examples` lines may be `Name - description`, with `+ sub-item` lines. | The Itinerary frame expands Learn More into names, descriptions and sub-items. D15. |
