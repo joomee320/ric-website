@@ -2,8 +2,8 @@
 
 /**
  * Third-party embed with a plain-link fallback (docs/spec.md → Error handling).
- * Not used now: /apply/form is our own form (D19) and /donate is a prototype (D18).
- * Kept for a possible Givebutter embed later.
+ * Used by /apply for the Google Form (the custom form at /apply/form is not linked, D19).
+ * /donate is a prototype (D18).
  *
  * Renders an iframe when embedUrl is set. If that frame has not loaded after
  * the timeout, the iframe is replaced by a link to pageUrl (D13: this is a

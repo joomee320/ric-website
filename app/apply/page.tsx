@@ -7,6 +7,7 @@ export default async function Page() {
   return (
     <ApplyPage
       content={content.program_info}
+      form={EMBEDS.applicationForm}
       support={{ email: CONTACT.email, donateUrl: EMBEDS.givebutter.pageUrl }}
     />
   );

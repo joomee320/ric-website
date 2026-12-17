@@ -20,8 +20,13 @@ const content = {
 
 const support = { email: 'rootedincambodia@gmail.com', donateUrl: 'https://givebutter.com/RootedinCambodia' };
 
+const form = {
+  embedUrl: 'https://docs.google.com/forms/d/e/example/viewform?embedded=true',
+  pageUrl: 'https://forms.example/apply',
+};
+
 test('Content model: ApplyPage shows eligibility, dates and support links', () => {
-  const out = renderToStaticMarkup(<ApplyPage content={content} support={support} />);
+  const out = renderToStaticMarkup(<ApplyPage content={content} form={form} support={support} />);
   expect(out).toContain('Apply to Join Us');
   expect(out).toContain('Be between 21 and 26.');
   expect(out).toContain('Application deadline');
@@ -31,10 +36,23 @@ test('Content model: ApplyPage shows eligibility, dates and support links', () =
   expect(out).toContain('href="https://givebutter.com/RootedinCambodia"');
 });
 
-test('D19: the Apply Today button goes to /apply/form and the Google Form is no longer embedded', () => {
-  const out = renderToStaticMarkup(<ApplyPage content={content} support={support} />);
-  expect(out).toContain('href="/apply/form"');
-  expect(out).not.toContain('<iframe');
+test('Apply page: the Google Form is embedded and the Apply Today button jumps to it', () => {
+  const out = renderToStaticMarkup(<ApplyPage content={content} form={form} support={support} />);
+  expect(out).toContain('src="https://docs.google.com/forms/d/e/example/viewform?embedded=true"');
+  expect(out).toContain('title="Apply Today"');
+  expect(out).toContain('href="#application"');
+});
+
+test('Apply page: without a form URL a note is shown, and a page URL alone stays a link', () => {
+  const none = renderToStaticMarkup(
+    <ApplyPage content={content} form={{ embedUrl: '', pageUrl: '' }} support={support} />,
+  );
+  expect(none).toContain('The application form link has not been added yet.');
+  const linkOnly = renderToStaticMarkup(
+    <ApplyPage content={content} form={{ embedUrl: '', pageUrl: 'https://forms.example/apply' }} support={support} />,
+  );
+  expect(linkOnly).toContain('href="https://forms.example/apply"');
+  expect(linkOnly).not.toContain('<iframe');
 });
 
 const formProps = {

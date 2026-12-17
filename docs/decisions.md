@@ -200,8 +200,14 @@ The steps are plain GET forms and CSS-styled radio buttons. `AmountPicker` (a cl
 
 **Copy of responses:** the Form's setting "Send responders a copy" stays on *Always*; the page has no checkbox. The email field and the Thank-you screen say the copy comes from Google, can take a few minutes, and to check spam or promotions, or email rootedincambodia@gmail.com.
 
-**Code:** field list and `entry.` ids in `lib/site.ts` (no secrets: the ids are public in the Form's page). One new client component for the step wizard (a fourth client component beyond D13; the collapsible rows use `<details>`). The server action validates required fields and length, ignores a hidden honeypot field, and shows an error with a link to the original Google Form (`EMBEDS.applicationForm.pageUrl`) if the submit fails. `EmbedFrame` is no longer used on `/apply`; the error message is a plain link to the Google Form.
+**Code:** field list and `entry.` ids in `lib/site.ts` (no secrets: the ids are public in the Form's page). One new client component for the step wizard (a fourth client component beyond D13; the collapsible rows use `<details>`). The server action validates required fields and length, ignores a hidden honeypot field, and shows an error with a link to the original Google Form (`EMBEDS.applicationForm.pageUrl`) if the submit fails. The error message is a plain link to the Google Form.
 
 **Known limits:** Google returns no readable success or failure to a custom POST, so a redirect to the Form's confirmation page counts as success and a silently rejected answer cannot be detected. Changing a question in the Google Form can change its id, and the list in `lib/site.ts` must be updated by hand. The Form must not require Google sign-in (email collection "Responder input", no "Limit to 1 response"). A test submission is needed before launch.
 
 **Replaces:** the Google Form embed on `/apply` in D9.
+
+**Note (2026-12-17):** the original embedded Google Form was tested first and works, including the copy email. `/apply` then went back to the custom form.
+
+**Form change (2026-12-17):** the code now uses the new Form "Rooted in Cambodia Application 2027" (`1FAIpQLSdqkMIRry…`, same 18 questions and entry ids) in `EMBEDS.applicationForm` and `APPLICATION.formResponseUrl` (`lib/site.ts`). The old Form (`1FAIpQLSc9O4hyk…`) is no longer used. The new Form has no `forms.gle` short link, so the fallback link is its full address.
+
+**Status (2026-12-17): the custom form is built but not used.** `/apply` shows the embedded Google Form again. A complete submission from `/apply/form` is rejected by Google with HTTP 400 and `captcha-challenge-failed`: the Form's reCAPTCHA cannot be passed by a server-side request, so this way of sending answers is not reliable. The 3-step page, validation and tests stay in the code at `/apply/form`, unlinked. Likely next step if the custom design is wanted: send the answers to an Apps Script web app that writes a Sheet and emails the applicant, replacing the Google Form POST (not yet decided or built; needs a new D-entry and account steps from a person).
